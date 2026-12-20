@@ -5,8 +5,8 @@ import { Screen } from '@/components/Screen';
 import { IconCircle } from '@/components/Tile';
 import { Txt } from '@/components/Txt';
 
-// Il piano verrà implementato nel passo F4.7 del piano (docs/piano-rifondazione.md):
-// prima va verificato se react-native-piano-keyboard funziona con SDK 58.
+// TODO: piano comes in step F4.7 of docs/piano-rifondazione.md, after checking
+// whether react-native-piano-keyboard works with SDK 58.
 export default function PianoScreen() {
 	return (
 		<Screen>

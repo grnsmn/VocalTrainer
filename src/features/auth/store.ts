@@ -13,14 +13,14 @@ export type SessionUser = { uid: string; email: string | null };
 
 type AuthState = {
 	user: SessionUser | null;
-	/** true quando Firebase ha detto se c'è una sessione salvata */
+	/** true once Firebase has reported whether a session is persisted */
 	ready: boolean;
 };
 
 export const useAuth = create<AuthState>(() => ({ user: null, ready: false }));
 
 let started = false;
-/** Ascolta Firebase una sola volta e tiene aggiornato lo store. */
+/** Subscribes to Firebase once and keeps the store in sync. */
 export function startAuthListener() {
 	if (started) return;
 	started = true;
@@ -42,13 +42,12 @@ export const resetPassword = (email: string) => sendPasswordResetEmail(auth, ema
 
 export const logout = () => signOut(auth);
 
-/** true quando l'utente ha chiuso lui la finestra di Google: niente errore da mostrare. */
+/** true when the user closed the Google popup: no error to show. */
 export function isAuthCancel(error: unknown): boolean {
 	const code = (error as { code?: string })?.code ?? '';
 	return code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request';
 }
 
-/** Messaggi leggibili al posto dei codici di errore di Firebase. */
 export function authErrorMessage(error: unknown): string {
 	const code = (error as { code?: string })?.code ?? '';
 	switch (code) {

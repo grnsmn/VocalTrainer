@@ -11,7 +11,6 @@ export function goBack(fallback: string) {
 	else router.replace(fallback as never);
 }
 
-/** Intestazione delle schermate interne: indietro, sopratitolo e titolo. */
 export function Header({
 	eyebrow,
 	title,

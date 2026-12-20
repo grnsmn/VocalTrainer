@@ -2,7 +2,7 @@ import { getDownloadURL, list, ref, type StorageReference } from 'firebase/stora
 
 import { storage } from '@/lib/firebase';
 
-/** Per ora esistono solo le tracce per voce maschile. */
+/** Only male-voice tracks exist for now. */
 export const VOICE = 'Uomo';
 
 export const vocalCategories: string[] = (process.env.EXPO_PUBLIC_CATEGORY_LIST ?? '')
@@ -10,12 +10,12 @@ export const vocalCategories: string[] = (process.env.EXPO_PUBLIC_CATEGORY_LIST 
 	.map((s: string) => s.trim())
 	.filter(Boolean) as string[];
 
-/** "Apertura Vocali" -> cartella "AperturaVocali" su Storage. */
+/** "Apertura Vocali" -> "AperturaVocali" folder on Storage. */
 export const folderOf = (category: string) => category.replace(/\s+/g, '');
 
 export type Track = { title: string; ref: StorageReference };
 
-/** "Traccia 3 ..." ricavato dal nome del file, come nell'app attuale. */
+/** "Traccia 3 ..." derived from the file name, as in the legacy app. */
 export function trackTitle(fileName: string): string | null {
 	const clean = fileName.replace('- uomini', '');
 	return clean.match(/\btraccia\s(?:\d{1,3}(?:\s\w+)*)\b/i)?.[0] ?? null;

@@ -1,8 +1,8 @@
-// Forma dei dati in Firebase Realtime Database, nodo /families.
+// Shape of the Firebase Realtime Database /families node.
 
 export type Bullet = {
 	definition: string;
-	/** Durata in battiti del metronomo (non secondi). 0 = senza tempo. */
+	/** Duration in metronome beats (not seconds). 0 = untimed. */
 	duration: number;
 };
 
@@ -21,7 +21,6 @@ export type Exercise = {
 };
 
 export type Family = {
-	/** Nome della categoria, es. "Addominale Diaframmatica" */
 	id: string;
 	exercises: Exercise[];
 };

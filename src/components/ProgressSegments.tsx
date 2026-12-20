@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-/** Barra a segmenti: fatti (chiari), corrente (azzurro), da fare (bordo). */
+/** Segmented bar: done (light), current (blue), to do (outlined). */
 export function ProgressSegments({ total, current }: { total: number; current: number }) {
 	return (
 		<View className="flex-row gap-1" accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: total, now: current + 1 }}>

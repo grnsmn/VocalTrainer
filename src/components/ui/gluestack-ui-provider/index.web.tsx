@@ -82,9 +82,8 @@ export function GluestackUIProvider({
 
   return (
     <>
-      {/* Vocal Trainer: l'export web è una SPA (output "single"), quindi lo script
-          inline per il rendering lato server non verrebbe mai eseguito: la classe
-          del tema la imposta già l'effetto qui sopra. */}
+      {/* Vocal Trainer: the web export is an SPA (output "single"), so the inline
+          SSR script would never run: the effect above already sets the theme class. */}
       <OverlayProvider>
         <ToastProvider>{props.children}</ToastProvider>
       </OverlayProvider>

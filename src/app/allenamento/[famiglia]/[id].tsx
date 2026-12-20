@@ -1,9 +1,8 @@
-import { useAudioPlayer } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Info, Minus, Pause, Play, Plus, SkipBack, SkipForward } from 'lucide-react-native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -16,14 +15,13 @@ import { useFamily } from '@/features/breathing/api';
 import {
 	currentBullet,
 	isUntimed,
-	nextBeat,
 	nextStep,
 	orbScale,
 	phaseLabel,
 	phaseOf,
-	type Position,
 	START,
 } from '@/features/breathing/engine';
+import { metronomeHasSound, useMetronome } from '@/features/breathing/metronome';
 import { useProgress } from '@/features/progress/store';
 import { colors } from '@/theme/colors';
 
@@ -36,28 +34,10 @@ export default function TrainingScreen() {
 	const index = family?.exercises.findIndex(e => e.id === id) ?? -1;
 	const exercise = index >= 0 ? family!.exercises[index] : undefined;
 
-	const [pos, setPos] = useState<Position>(START);
-	const [playing, setPlaying] = useState(false);
 	const [bpm, setBpm] = useState(72);
-	const posRef = useRef(pos);
-	useEffect(() => {
-		posRef.current = pos;
-	}, [pos]);
-
-	const click1 = useAudioPlayer(require('@/assets/sounds/click1-v2.mp3'));
-	const click2 = useAudioPlayer(require('@/assets/sounds/click2-v2.mp3'));
 	const { markCompleted, setLast } = useProgress();
 
-	// Ricomincia da capo quando cambia esercizio (aggiornato durante il render,
-	// come suggerisce React, invece che in un effetto).
-	const [shownId, setShownId] = useState(exercise?.id);
-	if (exercise?.id !== shownId) {
-		setShownId(exercise?.id);
-		setPos(START);
-		setPlaying(false);
-	}
-
-	// Ricorda l'ultimo esercizio aperto per "Continua" nella home.
+	// Remember the last opened exercise for "Continua" on the home screen.
 	useEffect(() => {
 		if (exercise && family) {
 			setLast({
@@ -73,37 +53,19 @@ export default function TrainingScreen() {
 
 	const finish = useCallback(() => {
 		if (!exercise || !family) return;
-		setPlaying(false);
 		markCompleted(exercise.id);
 		router.replace({ pathname: '/completato', params: { famiglia: family.id, id: exercise.id } });
 	}, [exercise, family, markCompleted]);
 
-	const onStepChange = () => {
-		if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-	};
+	const { pos, playing, toggle, moveTo } = useMetronome({
+		exercise,
+		bpm,
+		onFinish: finish,
+		onStepChange: () => {
+			if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+		},
+	});
 
-	// Metronomo: un battito ogni 60/bpm secondi.
-	useEffect(() => {
-		if (!playing || !exercise) return;
-		const timer = setInterval(() => {
-			const b = currentBullet(exercise, posRef.current);
-			const lastBeat = b ? posRef.current.beat + 1 >= b.duration : false;
-			const player = lastBeat ? click2 : click1;
-			player.seekTo(0);
-			player.play();
-			const res = nextBeat(exercise, posRef.current);
-			if (!res) {
-				finish();
-				return;
-			}
-			if (res.stepChanged) onStepChange();
-			posRef.current = res.pos;
-			setPos(res.pos);
-		}, 60000 / bpm);
-		return () => clearInterval(timer);
-	}, [playing, bpm, exercise, click1, click2, finish]);
-
-	// Schermo sempre acceso durante l'esercizio.
 	useEffect(() => {
 		if (!playing) return;
 		activateKeepAwakeAsync('training').catch(() => {});
@@ -121,7 +83,7 @@ export default function TrainingScreen() {
 		[family, index],
 	);
 
-	// Scorciatoie da tastiera sul web: Spazio avvia o mette in pausa, frecce cambiano esercizio.
+	// Web keyboard shortcuts: Space plays/pauses, arrows change exercise.
 	useEffect(() => {
 		if (Platform.OS !== 'web') return;
 		const onKey = (e: KeyboardEvent) => {
@@ -129,13 +91,13 @@ export default function TrainingScreen() {
 			if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 			if (e.code === 'Space') {
 				e.preventDefault();
-				setPlaying(p => !p);
+				toggle();
 			} else if (e.code === 'ArrowLeft') goTo(-1);
 			else if (e.code === 'ArrowRight') goTo(1);
 		};
 		window.addEventListener('keydown', onKey);
 		return () => window.removeEventListener('keydown', onKey);
-	}, [goTo]);
+	}, [goTo, toggle]);
 
 	if (loading) {
 		return (
@@ -204,6 +166,8 @@ export default function TrainingScreen() {
 						durationMs={stepMs}
 						label={orbLabel}
 						sub={orbSub}
+						onPress={untimed ? undefined : toggle}
+						actionLabel={playing ? 'Pausa.' : 'Avvia.'}
 					/>
 				</View>
 
@@ -226,6 +190,11 @@ export default function TrainingScreen() {
 							<IconButton icon={Plus} label="Aumenta BPM" onPress={() => setBpm(b => Math.min(MAX_BPM, b + 4))} />
 						</View>
 					)}
+					{!untimed && !metronomeHasSound && (
+						<Txt variant="caption" className="text-xs text-center">
+							Click non disponibili in Expo Go: servono nell&apos;app installata.
+						</Txt>
+					)}
 					<View className="flex-row items-start justify-center gap-6">
 						<NavButton label={prev?.name ?? 'Inizio'} icon={SkipBack} a11y="Esercizio precedente" disabled={!prev} onPress={() => goTo(-1)} />
 						{untimed ? (
@@ -233,7 +202,7 @@ export default function TrainingScreen() {
 								accessibilityRole="button"
 								onPress={() => {
 									const res = nextStep(exercise, pos);
-									if (res) setPos(res.pos);
+									if (res) moveTo(res.pos);
 									else finish();
 								}}
 								className="h-[76px] px-7 rounded-full bg-primary items-center justify-center active:opacity-80"
@@ -246,7 +215,7 @@ export default function TrainingScreen() {
 								label={playing ? 'Pausa' : 'Avvia'}
 								size={76}
 								filled
-								onPress={() => setPlaying(p => !p)}
+								onPress={toggle}
 							/>
 						)}
 						<NavButton label={next?.name ?? 'Fine'} icon={SkipForward} a11y="Esercizio successivo" disabled={!next} onPress={() => goTo(1)} />

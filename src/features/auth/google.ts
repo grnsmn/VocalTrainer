@@ -2,7 +2,7 @@ import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 
 import { auth } from '@/lib/firebase';
 
-/** Sul web Google è disponibile: lo stesso popup accede o crea l'account. */
+/** On web the same Google popup both signs in and creates the account. */
 export const googleAvailable = true;
 
 export function signInWithGoogle() {

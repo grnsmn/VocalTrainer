@@ -12,7 +12,7 @@ import { colors } from '@/theme/colors';
 
 type Mode = 'login' | 'register';
 
-/** La "G" di Google nei suoi colori, come richiesto dalle linee guida del pulsante. */
+/** Google "G" in its brand colors, as required by the sign-in button guidelines. */
 function GoogleMark() {
 	return (
 		<Svg width={20} height={20} viewBox="0 0 48 48">

@@ -46,7 +46,9 @@
         {
           "initialOrientation": "DEFAULT"
         }
-      ]
+      ],
+      "react-native-audio-api",
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": false,

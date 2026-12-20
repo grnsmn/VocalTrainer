@@ -17,7 +17,6 @@ export function IconCircle({ icon: Icon, size = 40 }: { icon: LucideIcon; size?:
 	);
 }
 
-/** Card compatta per le righe orizzontali della home. */
 export function Tile({
 	icon,
 	title,
@@ -44,7 +43,6 @@ export function Tile({
 	);
 }
 
-/** Riga di elenco con icona, titolo, sottotitolo e freccia. */
 export function ListRow({
 	icon,
 	leading,

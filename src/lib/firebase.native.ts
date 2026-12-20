@@ -6,8 +6,8 @@ import { getStorage } from 'firebase/storage';
 
 import { firebaseConfig } from './firebase-config';
 
-// getReactNativePersistence esiste solo nella build React Native di firebase/auth
-// e non compare nei tipi pubblicati: lo leggiamo dal modulo con un cast esplicito.
+// getReactNativePersistence only exists in the React Native build of firebase/auth
+// and is missing from the published types, so read it with an explicit cast.
 const { getReactNativePersistence } = firebaseAuth as unknown as {
 	getReactNativePersistence: (storage: typeof AsyncStorage) => firebaseAuth.Persistence;
 };

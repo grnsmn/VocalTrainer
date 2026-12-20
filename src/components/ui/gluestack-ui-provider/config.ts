@@ -22,7 +22,7 @@ export const colors = {
     '--accent-foreground': '52 52 52',
   },
   dark: {
-    // Vocal Trainer: tema scuro unico (vedi docs/piano-rifondazione.md, par. 5)
+    // Vocal Trainer: single dark theme (see docs/piano-rifondazione.md, section 5)
     '--background': '14 19 37',
     '--foreground': '242 244 255',
     '--card': '23 30 54',

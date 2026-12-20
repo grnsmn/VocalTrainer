@@ -2,7 +2,7 @@ import type { Bullet, Exercise } from './types';
 
 export type Phase = 'in' | 'out' | 'hold';
 
-/** Ricava la fase dal testo del passo: "Inspir…" espande, "Espir…" contrae, il resto trattiene. */
+/** Phase from the step text: "Inspir…" expands, "Espir…" contracts, anything else holds. */
 export function phaseOf(definition: string): Phase {
 	const t = definition.trim().toLowerCase();
 	if (t.startsWith('inspir')) return 'in';
@@ -25,8 +25,8 @@ export function currentBullet(exercise: Exercise, pos: Position): Bullet | undef
 }
 
 /**
- * Avanza di un battito. Restituisce null quando l'esercizio è finito.
- * `stepChanged` dice se con questo battito si è passati al passo successivo.
+ * Advances by one beat. Returns null when the exercise is over.
+ * `stepChanged` tells whether this beat moved to the next step.
  */
 export function nextBeat(
 	exercise: Exercise,
@@ -41,7 +41,7 @@ export function nextBeat(
 	return nextStep(exercise, pos);
 }
 
-/** Salta al passo successivo (usato anche per gli esercizi senza metronomo). */
+/** Jumps to the next step (also used by exercises without a metronome). */
 export function nextStep(
 	exercise: Exercise,
 	pos: Position,
@@ -56,7 +56,7 @@ export function nextStep(
 	return null;
 }
 
-/** Scala del cerchio del respiro dopo il passo corrente (l'apnea mantiene l'ultima). */
+/** Breath orb scale after the current step (a hold keeps the previous one). */
 export function orbScale(exercise: Exercise, pos: Position): number {
 	const bullets = exercise.cycles[pos.cycle]?.bullets ?? [];
 	let scale = 0.8;

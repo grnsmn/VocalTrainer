@@ -17,8 +17,8 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
 
 export default function TracksScreen() {
 	const { categoria } = useLocalSearchParams<{ categoria: string }>();
-	// Le tracce ricordano la categoria a cui appartengono: cambiando categoria
-	// si torna al caricamento senza azzerare lo stato dentro l'effetto.
+	// Tracks remember their category, so switching category shows the loading
+	// state again without resetting state inside the effect.
 	const [loaded, setLoaded] = useState<{ cat: string; tracks: Track[] } | null>(null);
 	const tracks = loaded?.cat === categoria ? loaded.tracks : null;
 	const [error, setError] = useState<string | null>(null);

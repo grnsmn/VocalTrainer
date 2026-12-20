@@ -14,8 +14,8 @@ import { firebaseConfig } from './firebase-config';
 const isNew = getApps().length === 0;
 export const app = isNew ? initializeApp(firebaseConfig) : getApp();
 
-// Web: la sessione resta nel browser (localStorage), anche nella PWA installata.
-// Il resolver serve al popup di accesso con Google.
+// Web: persist the session in localStorage, including the installed PWA.
+// The popup resolver is needed for Google sign-in.
 export const auth: Auth = isNew
 	? initializeAuth(app, {
 			persistence: browserLocalPersistence,

@@ -38,7 +38,7 @@ function subscribe() {
 	);
 }
 
-/** Le categorie di respirazione, lette una volta e condivise tra le schermate. */
+/** Breathing categories, fetched once and shared across screens. */
 export function useFamilies() {
 	useEffect(subscribe, []);
 	return useFamiliesStore();

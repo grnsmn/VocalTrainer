@@ -1,5 +1,5 @@
-// Colori del tema, per le API che non accettano classi (navigazione, icone, animazioni).
-// I valori sono gli stessi dei token in components/ui/gluestack-ui-provider/config.ts.
+// Theme colors for APIs that don't accept classes (navigation, icons, animations).
+// Must match the tokens in components/ui/gluestack-ui-provider/config.ts.
 export const colors = {
 	background: '#0E1325',
 	card: '#171E36',

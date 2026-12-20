@@ -7,9 +7,8 @@ export type LastActivity =
 	| { kind: 'vocal'; category: string; title: string; subtitle: string };
 
 type ProgressState = {
-	/** id degli esercizi completati */
 	completed: string[];
-	/** giorni (YYYY-MM-DD) con almeno un esercizio completato */
+	/** Days (YYYY-MM-DD) with at least one completed exercise */
 	days: string[];
 	last: LastActivity | null;
 	markCompleted: (exerciseId: string) => void;
@@ -39,7 +38,7 @@ export const useProgress = create<ProgressState>()(
 	),
 );
 
-/** Giorni consecutivi fino a oggi (o fino a ieri, se oggi non si è ancora allenato). */
+/** Consecutive days up to today (or yesterday, if there is no training yet today). */
 export function streak(days: string[]): number {
 	const set = new Set(days);
 	const d = new Date();

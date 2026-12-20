@@ -11,8 +11,8 @@ const variants: Record<Variant, { base: string; color: string }> = {
 	eyebrow: { base: 'font-body-semibold text-[11px] tracking-[1.3px] uppercase', color: 'text-foreground' },
 };
 
-// Un colore passato in className sostituisce quello della variante (due classi
-// di colore insieme vincerebbero in base all'ordine nel CSS, non a quello scritto).
+// A color in className replaces the variant's one (with two color classes the
+// winner depends on CSS order, not on the order they are written in).
 const COLOR = /(^|\s)text-(foreground|muted-foreground|primary|primary-foreground|destructive|secondary-foreground|background)(\s|$)/;
 
 export function Txt({
