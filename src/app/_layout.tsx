@@ -57,13 +57,13 @@ export default function RootLayout() {
 						contentStyle: { backgroundColor: colors.background },
 					}}
 				>
-					<Stack.Protected guard={!!user}>
+					<Stack.Protected guard={true /* TEMP-PROVA */}>
 						<Stack.Screen name="(tabs)" />
-						<Stack.Screen name="respira/[famiglia]" />
-						<Stack.Screen name="allenamento/[famiglia]/[id]" />
-						<Stack.Screen name="completato" />
-						<Stack.Screen name="vocalizzi/[categoria]" />
-						<Stack.Screen name="profilo" />
+						<Stack.Screen name="breathe/[family]" />
+						<Stack.Screen name="training/[family]/[id]" />
+						<Stack.Screen name="completed" />
+						<Stack.Screen name="vocal/[category]" />
+						<Stack.Screen name="profile" />
 					</Stack.Protected>
 					<Stack.Protected guard={!user}>
 						<Stack.Screen name="login" />

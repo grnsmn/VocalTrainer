@@ -16,11 +16,11 @@ import { colors } from '@/theme/colors';
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 export default function TracksScreen() {
-	const { categoria } = useLocalSearchParams<{ categoria: string }>();
+	const { category } = useLocalSearchParams<{ category: string }>();
 	// Tracks remember their category, so switching category shows the loading
 	// state again without resetting state inside the effect.
 	const [loaded, setLoaded] = useState<{ cat: string; tracks: Track[] } | null>(null);
-	const tracks = loaded?.cat === categoria ? loaded.tracks : null;
+	const tracks = loaded?.cat === category ? loaded.tracks : null;
 	const [error, setError] = useState<string | null>(null);
 	const [selected, setSelected] = useState<string | null>(null);
 	const [loadingUrl, setLoadingUrl] = useState(false);
@@ -30,14 +30,14 @@ export default function TracksScreen() {
 
 	useEffect(() => {
 		let alive = true;
-		const cat = categoria ?? '';
+		const cat = category ?? '';
 		listTracks(cat)
 			.then(t => alive && setLoaded({ cat, tracks: t }))
 			.catch(() => alive && setError('Non riesco a caricare le tracce. Controlla la connessione.'));
 		return () => {
 			alive = false;
 		};
-	}, [categoria]);
+	}, [category]);
 
 	const playTrack = async (track: Track) => {
 		if (selected === track.title) {
@@ -51,7 +51,7 @@ export default function TracksScreen() {
 			const uri = await trackUrl(track);
 			player.replace({ uri });
 			player.play();
-			setLast({ kind: 'vocal', category: categoria ?? '', title: `${categoria} · ${track.title}`, subtitle: 'Vocalizzi · voce maschile' });
+			setLast({ kind: 'vocal', category: category ?? '', title: `${category} · ${track.title}`, subtitle: 'Vocalizzi · voce maschile' });
 		} catch {
 			setError('Non riesco a riprodurre questa traccia.');
 			setSelected(null);
@@ -71,7 +71,7 @@ export default function TracksScreen() {
 	return (
 		<View className="flex-1 bg-background">
 			<Screen>
-				<Header eyebrow="Vocalizzi · voce maschile" title={categoria ?? ''} fallback="/vocalizzi" />
+				<Header eyebrow="Vocalizzi · voce maschile" title={category ?? ''} fallback="/vocal" />
 				{!tracks && !error && <ActivityIndicator color={colors.primary} className="mt-8" />}
 				{error && <Txt className="font-body text-destructive">{error}</Txt>}
 				{tracks?.length === 0 && <Txt variant="caption">Nessuna traccia in questa categoria.</Txt>}

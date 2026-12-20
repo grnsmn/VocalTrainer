@@ -14,15 +14,15 @@ import { useProgress } from '@/features/progress/store';
 import { colors } from '@/theme/colors';
 
 export default function ExerciseListScreen() {
-	const { famiglia } = useLocalSearchParams<{ famiglia: string }>();
-	const { family, loading } = useFamily(famiglia);
+	const { family: familyId } = useLocalSearchParams<{ family: string }>();
+	const { family, loading } = useFamily(familyId);
 	const completed = useProgress(s => s.completed);
 
 	if (loading) return <Screen><ActivityIndicator color={colors.primary} /></Screen>;
 	if (!family) {
 		return (
 			<Screen>
-				<Header title="Categoria non trovata" fallback="/respira" />
+				<Header title="Categoria non trovata" fallback="/breathe" />
 			</Screen>
 		);
 	}
@@ -30,11 +30,11 @@ export default function ExerciseListScreen() {
 	const done = family.exercises.filter(e => completed.includes(e.id)).length;
 	const next = family.exercises.find(e => !completed.includes(e.id)) ?? family.exercises[0];
 	const open = (id: string) =>
-		router.push({ pathname: '/allenamento/[famiglia]/[id]', params: { famiglia: family.id, id } });
+		router.push({ pathname: '/training/[family]/[id]', params: { family: family.id, id } });
 
 	return (
 		<Screen>
-			<Header eyebrow="Respirazione" title={family.id} fallback="/respira" />
+			<Header eyebrow="Respirazione" title={family.id} fallback="/breathe" />
 			<View className="gap-2">
 				<Txt variant="caption">{done} di {family.exercises.length} completati</Txt>
 				<ProgressSegments total={family.exercises.length} current={done} />

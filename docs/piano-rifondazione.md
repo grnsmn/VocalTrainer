@@ -53,14 +53,15 @@ app/
   (auth)/login.tsx                Accesso: email e password, "Crea account"
   (tabs)/_layout.tsx              tab bar su mobile, barra laterale da 1024px in su
   (tabs)/index.tsx                Oggi (home)
-  (tabs)/respira/index.tsx        categorie (/families)
-  (tabs)/respira/[famiglia].tsx   elenco esercizi di una categoria
-  (tabs)/vocalizzi/index.tsx      categorie (CATEGORY_LIST)
-  (tabs)/vocalizzi/[categoria].tsx  tracce + mini-player
+  (tabs)/breathe.tsx              Respira: categorie (/families)
+  breathe/[family].tsx            elenco esercizi di una categoria
+  (tabs)/vocal.tsx                Vocalizzi: categorie (CATEGORY_LIST)
+  vocal/[category].tsx            tracce + mini-player
   (tabs)/piano.tsx                tastiera (orizzontale su native)
-  allenamento/[famiglia]/[id].tsx esercizio a schermo intero, fuori dalle tab
-  allenamento/completato.tsx      fine sessione
-  profilo.tsx                     profilo e impostazioni
+  training/[family]/[id].tsx      esercizio a schermo intero, fuori dalle tab
+  completed.tsx                   fine sessione
+  profile.tsx                     profilo e impostazioni
+(nomi di file e cartelle sempre in inglese: sono anche gli URL)
 src/
   theme/        token, font, componenti base
   components/   Screen, Card, Tile, PrimaryButton, IconButton, Stepper,

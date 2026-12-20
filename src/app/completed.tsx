@@ -20,16 +20,16 @@ function Stat({ value, label }: { value: string; label: string }) {
 }
 
 export default function CompletedScreen() {
-	const { famiglia, id } = useLocalSearchParams<{ famiglia: string; id: string }>();
-	const { family } = useFamily(famiglia);
+	const { family: familyId, id } = useLocalSearchParams<{ family: string; id: string }>();
+	const { family } = useFamily(familyId);
 	const days = useProgress(s => s.days);
 	const index = family?.exercises.findIndex(e => e.id === id) ?? -1;
 	const exercise = family?.exercises[index];
 	const next = family?.exercises[index + 1];
-	const listPath = { pathname: '/respira/[famiglia]' as const, params: { famiglia: famiglia ?? '' } };
+	const listPath = { pathname: '/breathe/[family]' as const, params: { family: familyId ?? '' } };
 
 	const open = (exerciseId: string) =>
-		router.replace({ pathname: '/allenamento/[famiglia]/[id]', params: { famiglia: famiglia ?? '', id: exerciseId } });
+		router.replace({ pathname: '/training/[family]/[id]', params: { family: familyId ?? '', id: exerciseId } });
 
 	return (
 		<SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-background">

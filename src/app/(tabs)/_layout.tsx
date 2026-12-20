@@ -117,11 +117,11 @@ export default function TabsLayout() {
 				options={{ title: 'Oggi', tabBarAccessibilityLabel: 'Oggi', tabBarIcon: ({ color }) => <House color={color} size={sidebar ? 22 : 20} /> }}
 			/>
 			<Tabs.Screen
-				name="respira"
+				name="breathe"
 				options={{ title: 'Respira', tabBarAccessibilityLabel: 'Respira', tabBarIcon: ({ color }) => <Wind color={color} size={sidebar ? 22 : 20} /> }}
 			/>
 			<Tabs.Screen
-				name="vocalizzi"
+				name="vocal"
 				options={{
 					title: 'Vocalizzi',
 					tabBarAccessibilityLabel: 'Vocalizzi',

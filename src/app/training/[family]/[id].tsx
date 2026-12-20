@@ -32,8 +32,8 @@ const MIN_BPM = 40;
 const MAX_BPM = 180;
 
 export default function TrainingScreen() {
-	const { famiglia, id } = useLocalSearchParams<{ famiglia: string; id: string }>();
-	const { family, loading } = useFamily(famiglia);
+	const { family: familyId, id } = useLocalSearchParams<{ family: string; id: string }>();
+	const { family, loading } = useFamily(familyId);
 	const index = family?.exercises.findIndex(e => e.id === id) ?? -1;
 	const exercise = index >= 0 ? family!.exercises[index] : undefined;
 
@@ -59,7 +59,7 @@ export default function TrainingScreen() {
 	const finish = useCallback(() => {
 		if (!exercise || !family) return;
 		markCompleted(exercise.id);
-		router.replace({ pathname: '/completato', params: { famiglia: family.id, id: exercise.id } });
+		router.replace({ pathname: '/completed', params: { family: family.id, id: exercise.id } });
 	}, [exercise, family, markCompleted]);
 
 	const { pos, playing, countIn, toggle, restart, moveTo } = useMetronome({
@@ -114,7 +114,7 @@ export default function TrainingScreen() {
 	if (!family || !exercise) {
 		return (
 			<SafeAreaView className="flex-1 bg-background p-5">
-				<Header title="Esercizio non trovato" fallback="/respira" />
+				<Header title="Esercizio non trovato" fallback="/breathe" />
 			</SafeAreaView>
 		);
 	}
@@ -156,7 +156,7 @@ export default function TrainingScreen() {
 						<Header
 							eyebrow={`${family.id} · ${index + 1} di ${family.exercises.length}`}
 							title={exercise.name}
-							fallback={`/respira/${encodeURIComponent(family.id)}`}
+							fallback={`/breathe/${encodeURIComponent(family.id)}`}
 						/>
 					</View>
 				</View>

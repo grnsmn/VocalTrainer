@@ -59,9 +59,9 @@ export default function HomeScreen() {
 	const openContinue = () => {
 		if (!continueTarget) return;
 		if (continueTarget.kind === 'breathing') {
-			router.push({ pathname: '/allenamento/[famiglia]/[id]', params: { famiglia: continueTarget.familyId, id: continueTarget.exerciseId } });
+			router.push({ pathname: '/training/[family]/[id]', params: { family: continueTarget.familyId, id: continueTarget.exerciseId } });
 		} else {
-			router.push({ pathname: '/vocalizzi/[categoria]', params: { categoria: continueTarget.category } });
+			router.push({ pathname: '/vocal/[category]', params: { category: continueTarget.category } });
 		}
 	};
 
@@ -75,7 +75,7 @@ export default function HomeScreen() {
 					<Txt variant="title" className="mt-1">Pronto a scaldare la voce?</Txt>
 				</View>
 				<Pressable
-					onPress={() => router.push('/profilo')}
+					onPress={() => router.push('/profile')}
 					accessibilityRole="button"
 					accessibilityLabel="Profilo"
 					className="w-11 h-11 rounded-full bg-secondary border border-border items-center justify-center"
@@ -120,25 +120,25 @@ export default function HomeScreen() {
 				</Pressable>
 			)}
 
-			<Section title="Respirazione" sub={`${families.length} categorie`} onAll={() => router.push('/respira')}>
+			<Section title="Respirazione" sub={`${families.length} categorie`} onAll={() => router.push('/breathe')}>
 				{families.map(f => (
 					<Tile
 						key={f.id}
 						icon={breathingIcon(f.id)}
 						title={f.id}
 						meta={`${f.exercises.length} esercizi`}
-						onPress={() => router.push({ pathname: '/respira/[famiglia]', params: { famiglia: f.id } })}
+						onPress={() => router.push({ pathname: '/breathe/[family]', params: { family: f.id } })}
 					/>
 				))}
 			</Section>
 
-			<Section title="Vocalizzi" sub="voce maschile" onAll={() => router.push('/vocalizzi')}>
+			<Section title="Vocalizzi" sub="voce maschile" onAll={() => router.push('/vocal')}>
 				{vocalCategories.map(c => (
 					<Tile
 						key={c}
 						icon={vocalIcon(c)}
 						title={c}
-						onPress={() => router.push({ pathname: '/vocalizzi/[categoria]', params: { categoria: c } })}
+						onPress={() => router.push({ pathname: '/vocal/[category]', params: { category: c } })}
 					/>
 				))}
 			</Section>

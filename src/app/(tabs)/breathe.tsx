@@ -8,7 +8,7 @@ import { useFamilies } from '@/features/breathing/api';
 import { breathingIcon } from '@/features/breathing/icons';
 import { colors } from '@/theme/colors';
 
-export default function RespiraScreen() {
+export default function BreatheScreen() {
 	const { families, loading, error } = useFamilies();
 	return (
 		<Screen>
@@ -25,7 +25,7 @@ export default function RespiraScreen() {
 						icon={breathingIcon(f.id)}
 						title={f.id}
 						subtitle={`${f.exercises.length} esercizi`}
-						onPress={() => router.push({ pathname: '/respira/[famiglia]', params: { famiglia: f.id } })}
+						onPress={() => router.push({ pathname: '/breathe/[family]', params: { family: f.id } })}
 					/>
 				))}
 			</View>
