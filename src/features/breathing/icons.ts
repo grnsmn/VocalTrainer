@@ -1,31 +1,37 @@
 import {
-	ArrowUp,
 	AudioLines,
+	Balloon,
+	Feather,
+	Layers,
 	type LucideIcon,
-	Mic,
-	Music,
-	Music2,
-	Rows3,
-	Spline,
+	MicVocal,
+	Mouth,
+	PersonStanding,
+	ScanFace,
+	UnfoldHorizontal,
+	VenetianMask,
+	Vibrate,
 	Waves,
 	Wind,
 } from 'lucide-react-native';
 
+// Icone scelte da cosa fanno gli esercizi di ogni famiglia (dati da /families).
+// Wind e AudioLines restano solo per le tab e come ripiego.
 const breathing: Record<string, LucideIcon> = {
-	'Addominale Diaframmatica': Wind,
-	Dorsale: Spline,
-	'Ginnastica Vocale': AudioLines,
-	Intercostale: Rows3,
-	'Sostegno del fiato': ArrowUp,
+	'Addominale Diaframmatica': Balloon, // la pancia si gonfia e si svuota
+	Dorsale: PersonStanding, // postura: schiena a parete, prono, aria verso le spalle
+	'Ginnastica Vocale': ScanFace, // sbadiglio, mandibola, muscoli del viso
+	Intercostale: UnfoldHorizontal, // costole che si aprono e restano aperte
+	'Sostegno del fiato': Feather, // soffio lungo e controllato
 };
 
 const vocal: Record<string, LucideIcon> = {
-	Trillo: Waves,
-	Humming: Mic,
-	Gne: Music2,
-	'Apertura Vocali': AudioLines,
-	Solo: Music,
-	Triadi: Music2,
+	Trillo: Vibrate, // labbra che vibrano
+	Humming: Waves, // risonanza a bocca chiusa
+	Gne: VenetianMask, // risonanza "in maschera"
+	'Apertura Vocali': Mouth, // apertura della bocca sulle vocali
+	Solo: MicVocal, // voce sola
+	Triadi: Layers, // tre note sovrapposte
 };
 
 export const breathingIcon = (name: string) => breathing[name] ?? Wind;
