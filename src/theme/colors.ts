@@ -9,5 +9,11 @@ export const colors = {
 	muted: '#A9B3D3',
 	primary: '#8ED1FF',
 	onPrimary: '#0E1325',
+	/** Tertiary warm accent: breath hold (apnea) and completed checks */
+	peach: '#FFB48F',
+	/** Exhale phase in the cycle bar */
+	exhale: '#5B8BC9',
+	/** Completed steps and exercises */
+	success: '#6FDB9E',
 	danger: '#FF7878',
 } as const;

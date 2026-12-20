@@ -20,6 +20,12 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        // Tertiary warm accent: breath hold (apnea) and completed checks
+        peach: '#FFB48F',
+        // Exhale phase in the cycle bar
+        exhale: '#5B8BC9',
+        // Completed steps and exercises
+        success: '#6FDB9E',
         foreground: 'rgb(var(--foreground)/<alpha-value>)',
         card: {
           DEFAULT: 'rgb(var(--card) / <alpha-value>)',

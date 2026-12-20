@@ -1,9 +1,9 @@
 import * as Haptics from 'expo-haptics';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Info, Minus, Pause, Play, Plus, SkipBack, SkipForward } from 'lucide-react-native';
+import { Check, Info, Minus, Pause, Play, Plus, RotateCcw, SkipBack, SkipForward, X } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BreathOrb } from '@/components/BreathOrb';
@@ -13,6 +13,7 @@ import { ProgressSegments } from '@/components/ProgressSegments';
 import { Txt } from '@/components/Txt';
 import { useFamily } from '@/features/breathing/api';
 import {
+	countBeats,
 	currentBullet,
 	isUntimed,
 	nextStep,
@@ -21,7 +22,9 @@ import {
 	phaseOf,
 	START,
 } from '@/features/breathing/engine';
+import { phaseColor, prepItems, stepHint } from '@/features/breathing/hints';
 import { metronomeHasSound, useMetronome } from '@/features/breathing/metronome';
+import type { Exercise } from '@/features/breathing/types';
 import { useProgress } from '@/features/progress/store';
 import { colors } from '@/theme/colors';
 
@@ -34,7 +37,9 @@ export default function TrainingScreen() {
 	const index = family?.exercises.findIndex(e => e.id === id) ?? -1;
 	const exercise = index >= 0 ? family!.exercises[index] : undefined;
 
-	const [bpm, setBpm] = useState(72);
+	const [bpm, setBpm] = useState(80);
+	// While an exercise runs, the "Prima di iniziare" card can be reopened from the header
+	const [infoOpen, setInfoOpen] = useState(false);
 	const { markCompleted, setLast } = useProgress();
 
 	// Remember the last opened exercise for "Continua" on the home screen.
@@ -57,7 +62,7 @@ export default function TrainingScreen() {
 		router.replace({ pathname: '/completato', params: { famiglia: family.id, id: exercise.id } });
 	}, [exercise, family, markCompleted]);
 
-	const { pos, playing, toggle, moveTo } = useMetronome({
+	const { pos, playing, countIn, toggle, restart, moveTo } = useMetronome({
 		exercise,
 		bpm,
 		onFinish: finish,
@@ -124,66 +129,115 @@ export default function TrainingScreen() {
 	const next = family.exercises[index + 1];
 	const stepMs = bullet ? (bullet.duration * 60000) / bpm : 0;
 	const started = playing || pos !== START;
+	const showPrep = !started || infoOpen;
+	const counting = countIn !== null;
+	const hold = started && !untimed && !counting && phase === 'hold';
+	const hint = bullet ? stepHint(bullet.definition, bullet.duration) : null;
+	const focus = started && !counting && hint?.parts ? hint.parts[pos.beat] : undefined;
 
-	const orbLabel = untimed ? `Passo ${pos.step + 1}` : started ? phaseLabel[phase] : 'Pronto';
+	const orbLabel = untimed ? `Passo ${pos.step + 1}` : counting ? String(countIn) : started ? phaseLabel[phase] : 'Pronto';
 	const orbSub = untimed
 		? `di ${cycle?.bullets.length ?? 0}`
-		: started && bullet
+		: counting
+			? 'Preparati'
+			: started && bullet
 			? `${pos.beat + 1} / ${bullet.duration}`
-			: 'Tocca play';
+			: 'Tocca qui';
+	const start = () => {
+		setInfoOpen(false);
+		if (!playing) toggle();
+	};
 
 	return (
 		<SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-background">
 			<View className="flex-1 w-full max-w-[640px] self-center">
-				<View className="px-5 pt-4 gap-3">
-					<Header
-						eyebrow={`${family.id} · ${index + 1} di ${family.exercises.length}`}
-						title={exercise.name}
-						fallback={`/respira/${encodeURIComponent(family.id)}`}
-					/>
-					{exercise.description ? (
-						<View className="flex-row gap-2 items-start">
-							<Info size={16} color={colors.primary} style={{ marginTop: 2 }} />
-							<Txt variant="caption" className="flex-1 leading-[18px]">{exercise.description}</Txt>
-						</View>
-					) : null}
-					<View className="gap-2">
-						<View className="flex-row justify-between items-baseline">
-							<Txt className="font-heading text-[15px]">
-								Passo {pos.step + 1} di {cycle?.bullets.length ?? 0}
-							</Txt>
-							<Txt variant="caption" className="text-xs">
-								Ciclo {pos.cycle + 1} di {exercise.cycles.length}
-							</Txt>
-						</View>
-						<ProgressSegments total={cycle?.bullets.length ?? 0} current={pos.step} />
+				<View className="px-5 pt-4 flex-row items-center gap-2">
+					<View className="flex-1">
+						<Header
+							eyebrow={`${family.id} · ${index + 1} di ${family.exercises.length}`}
+							title={exercise.name}
+							fallback={`/respira/${encodeURIComponent(family.id)}`}
+						/>
 					</View>
 				</View>
 
-				<View className="flex-1 items-center justify-center min-h-[280px]">
-					<BreathOrb
-						scale={started && !untimed ? orbScale(exercise, pos) : 0.8}
-						durationMs={stepMs}
-						label={orbLabel}
-						sub={orbSub}
-						onPress={untimed ? undefined : toggle}
-						actionLabel={playing ? 'Pausa.' : 'Avvia.'}
-					/>
-				</View>
+				<ScrollView className="flex-1" contentContainerClassName="grow justify-center px-5 py-3 gap-3" showsVerticalScrollIndicator={false}>
+					{showPrep ? (
+						<PrepCard
+							exercise={exercise}
+							bpm={bpm}
+							cycleIndex={pos.cycle}
+							readyLabel={started ? "Torna all'esercizio" : 'Sono pronto, inizia'}
+							onReady={start}
+						/>
+					) : (
+						<View className="gap-3">
+							<ProgressSegments
+								total={cycle?.bullets.length ?? 0}
+								current={pos.step}
+								progress={untimed || !bullet ? undefined : counting ? 0 : (pos.beat + 1) / Math.max(bullet.duration, 1)}
+								durationMs={60000 / bpm}
+								color={hold ? colors.peach : colors.primary}
+							/>
+							<Txt className="font-heading text-[22px] leading-[27px] text-center">{bullet?.definition || exercise.description}</Txt>
+						</View>
+					)}
 
-				<View className="mx-5 mb-4 bg-card border border-border rounded-[20px] px-4 py-3.5">
-					<Txt className="font-heading text-lg leading-[23px]">{bullet?.definition || exercise.description}</Txt>
-					<Txt variant="caption" className="text-xs mt-1">
-						{untimed ? 'Senza tempo: vai avanti quando sei pronto' : `${bullet?.duration ?? 0} tempi`}
-						{afterBullet ? ` · poi: ${afterBullet.definition}` : ' · ultimo passo'}
-					</Txt>
-				</View>
+					<View className="items-center">
+						<BreathOrb
+							scale={started && !untimed && !counting ? orbScale(exercise, pos) : 0.8}
+							durationMs={stepMs}
+							label={orbLabel}
+							sub={orbSub}
+							focus={focus}
+							hold={hold}
+							beats={started && !untimed && !showPrep && bullet ? bullet.duration : 0}
+							beat={counting ? -1 : pos.beat}
+							size={showPrep ? 190 : 230}
+							onPress={untimed ? undefined : toggle}
+							actionLabel={playing ? 'Pausa.' : 'Avvia.'}
+						/>
+					</View>
+
+					{!showPrep && hint ? (
+						<View className="items-center -mt-1" accessibilityLiveRegion="polite">
+							<View
+								style={{
+									width: 0,
+									height: 0,
+									borderLeftWidth: 9,
+									borderRightWidth: 9,
+									borderBottomWidth: 9,
+									borderLeftColor: 'transparent',
+									borderRightColor: 'transparent',
+									borderBottomColor: hold ? colors.peach : colors.primary,
+								}}
+							/>
+							<View
+								className="bg-secondary rounded-2xl px-4 py-2.5 max-w-[360px] -mt-px"
+								style={{ borderWidth: 1.5, borderColor: hold ? colors.peach : colors.primary }}
+							>
+								<Txt className="font-body text-[15px] leading-[21px] text-center">{hint.text}</Txt>
+							</View>
+						</View>
+					) : null}
+
+					{!showPrep && (
+						<View className="flex-row gap-2.5 items-center border-t border-border pt-2.5">
+							<Txt variant="caption" className="font-body-semibold text-xs">Poi</Txt>
+							<Txt variant="caption" className="flex-1 text-sm" numberOfLines={2}>
+								{afterBullet ? afterBullet.definition : 'Fine esercizio'}
+								{untimed ? '' : afterBullet ? ` · ${afterBullet.duration} tempi` : ''}
+							</Txt>
+						</View>
+					)}
+				</ScrollView>
 
 				<View className="bg-card border-t border-border rounded-t-[28px] px-5 pt-4 pb-5 items-center gap-3">
 					{!untimed && (
 						<View className="flex-row items-center gap-5">
 							<IconButton icon={Minus} label="Diminuisci BPM" onPress={() => setBpm(b => Math.max(MIN_BPM, b - 4))} />
-							<View className="w-24 items-center">
+							<View className="w-20 items-center">
 								<Txt className="font-heading text-[30px] leading-8">{bpm}</Txt>
 								<Txt variant="caption" className="text-xs">BPM</Txt>
 							</View>
@@ -195,8 +249,19 @@ export default function TrainingScreen() {
 							Click non disponibili in Expo Go: servono nell&apos;app installata.
 						</Txt>
 					)}
-					<View className="flex-row items-start justify-center gap-6">
+					<View className="self-stretch flex-row items-center justify-between">
 						<NavButton label={prev?.name ?? 'Inizio'} icon={SkipBack} a11y="Esercizio precedente" disabled={!prev} onPress={() => goTo(-1)} />
+						<NavButton
+							label="Da capo"
+							icon={RotateCcw}
+							a11y="Ricomincia l'esercizio da capo"
+							disabled={!started}
+							onPress={() => {
+								setInfoOpen(false);
+								if (untimed) moveTo(START);
+								else restart();
+							}}
+						/>
 						{untimed ? (
 							<Pressable
 								accessibilityRole="button"
@@ -205,7 +270,7 @@ export default function TrainingScreen() {
 									if (res) moveTo(res.pos);
 									else finish();
 								}}
-								className="h-[76px] px-7 rounded-full bg-primary items-center justify-center active:opacity-80"
+								className="h-[76px] px-6 rounded-full bg-primary items-center justify-center active:opacity-80"
 							>
 								<Txt className="font-body-semibold text-base text-primary-foreground">{after ? 'Avanti' : 'Fine'}</Txt>
 							</Pressable>
@@ -215,14 +280,114 @@ export default function TrainingScreen() {
 								label={playing ? 'Pausa' : 'Avvia'}
 								size={76}
 								filled
-								onPress={toggle}
+								onPress={playing ? toggle : start}
 							/>
 						)}
+						<NavButton
+							label={infoOpen ? 'Chiudi' : 'Come si fa'}
+							icon={infoOpen ? X : Info}
+							a11y={infoOpen ? 'Chiudi come si esegue' : 'Come si esegue'}
+							disabled={!started}
+							onPress={() => setInfoOpen(o => !o)}
+						/>
 						<NavButton label={next?.name ?? 'Fine'} icon={SkipForward} a11y="Esercizio successivo" disabled={!next} onPress={() => goTo(1)} />
 					</View>
 				</View>
 			</View>
 		</SafeAreaView>
+	);
+}
+
+/** Before starting: how to do it (ticked in peach), the cycle at a glance, and the start button. */
+function PrepCard({
+	exercise,
+	bpm,
+	cycleIndex,
+	readyLabel,
+	onReady,
+}: {
+	exercise: Exercise;
+	bpm: number;
+	cycleIndex: number;
+	readyLabel: string;
+	onReady: () => void;
+}) {
+	const [ticked, setTicked] = useState<Record<string, boolean>>({});
+	const items = prepItems(exercise.description);
+	const bullets = exercise.cycles[cycleIndex]?.bullets ?? [];
+	const beats = bullets.reduce((s, b) => s + b.duration, 0);
+	const secs = Math.round((countBeats(exercise) * 60) / bpm);
+	const duration = secs >= 60 ? `${Math.floor(secs / 60)} min${secs % 60 ? ` ${secs % 60} s` : ''}` : `${secs} s`;
+	const untimed = isUntimed(exercise);
+
+	return (
+		<View className="bg-card border border-border rounded-[20px] px-4 py-3.5 gap-2.5">
+			<View className="flex-row justify-between items-baseline gap-2">
+				<Txt className="font-heading text-[17px]">Prima di iniziare</Txt>
+				{!untimed && <Txt variant="caption" className="text-xs">≈ {duration} a {bpm} BPM</Txt>}
+			</View>
+			{items.map(item => {
+				const on = !!ticked[item];
+				return (
+					<Pressable
+						key={item}
+						accessibilityRole="checkbox"
+						accessibilityState={{ checked: on }}
+						onPress={() => setTicked(t => ({ ...t, [item]: !on }))}
+						className="flex-row items-start gap-3 min-h-11 py-1"
+					>
+						<View
+							style={{
+								width: 22,
+								height: 22,
+								marginTop: 1,
+								borderRadius: 11,
+								borderWidth: 1.5,
+								borderColor: on ? colors.peach : colors.muted,
+								backgroundColor: on ? colors.peach : 'transparent',
+								alignItems: 'center',
+								justifyContent: 'center',
+							}}
+						>
+							{on && <Check size={14} color={colors.onPrimary} strokeWidth={3} />}
+						</View>
+						<Txt className="font-body text-[15px] leading-[21px] flex-1">{item}</Txt>
+					</Pressable>
+				);
+			})}
+			{!untimed && bullets.length > 0 && (
+				<View className="border-t border-border pt-2.5 gap-1.5">
+					<View className="flex-row justify-between">
+						<Txt variant="caption" className="font-body-semibold text-xs">Il ciclo</Txt>
+						<Txt variant="caption" className="text-xs">
+							{bullets.length} passi · {beats} tempi{exercise.cycles.length > 1 ? ` · ${exercise.cycles.length} cicli` : ''}
+						</Txt>
+					</View>
+					<View className="flex-row gap-[3px] h-2">
+						{bullets.map((b, i) => (
+							<View key={i} style={{ flex: Math.max(b.duration, 1), borderRadius: 4, backgroundColor: phaseColor[phaseOf(b.definition)] }} />
+						))}
+					</View>
+					<View className="flex-row gap-3">
+						{(['in', 'out', 'hold'] as const).map(p => (
+							<View key={p} className="flex-row items-center gap-1">
+								<View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: phaseColor[p] }} />
+								<Txt variant="caption" className="text-[11px]">{phaseLabel[p]}</Txt>
+							</View>
+						))}
+					</View>
+				</View>
+			)}
+			{!untimed && (
+				<Pressable
+					accessibilityRole="button"
+					onPress={onReady}
+					className="h-12 rounded-full bg-primary items-center justify-center active:opacity-80 mt-1"
+				>
+					<Txt className="font-body-semibold text-[15px] text-primary-foreground">{readyLabel}</Txt>
+				</Pressable>
+			)}
+		</View>
 	);
 }
 
@@ -240,8 +405,8 @@ function NavButton({
 	onPress: () => void;
 }) {
 	return (
-		<View className={`w-[84px] items-center gap-1.5 pt-3 ${disabled ? 'opacity-35' : ''}`}>
-			<IconButton icon={icon} label={a11y} size={52} disabled={disabled} onPress={onPress} />
+		<View className={`w-[64px] items-center gap-1.5 ${disabled ? 'opacity-35' : ''}`}>
+			<IconButton icon={icon} label={a11y} size={48} disabled={disabled} onPress={onPress} />
 			<Txt variant="caption" className="text-xs text-center" numberOfLines={2}>{label}</Txt>
 		</View>
 	);
