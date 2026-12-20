@@ -26,3 +26,9 @@ google-services-key.json
 # Native generati da expo prebuild (CNG)
 /android
 /ios
+
+# Generato da Expo
+expo-env.d.ts
+
+# Local Netlify folder
+.netlify

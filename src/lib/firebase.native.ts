@@ -1,0 +1,25 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getApp, getApps, initializeApp } from 'firebase/app';
+import * as firebaseAuth from 'firebase/auth';
+import { getDatabase } from 'firebase/database';
+import { getStorage } from 'firebase/storage';
+
+import { firebaseConfig } from './firebase-config';
+
+// getReactNativePersistence only exists in the React Native build of firebase/auth
+// and is missing from the published types, so read it with an explicit cast.
+const { getReactNativePersistence } = firebaseAuth as unknown as {
+	getReactNativePersistence: (storage: typeof AsyncStorage) => firebaseAuth.Persistence;
+};
+
+const isNew = getApps().length === 0;
+export const app = isNew ? initializeApp(firebaseConfig) : getApp();
+
+export const auth: firebaseAuth.Auth = isNew
+	? firebaseAuth.initializeAuth(app, {
+			persistence: getReactNativePersistence(AsyncStorage),
+		})
+	: firebaseAuth.getAuth(app);
+
+export const db = getDatabase(app);
+export const storage = getStorage(app);

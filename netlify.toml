@@ -1,0 +1,12 @@
+# Build web della PWA (Expo, output "single").
+# La versione di Node arriva da .nvmrc, che su Netlify vince su NODE_VERSION.
+[build]
+  command = "npx expo export -p web"
+  publish = "dist"
+
+# App a pagina singola: ogni indirizzo (es. /respira/addominale) carica index.html
+# e lo smista expo-router, così ricaricare una pagina interna non dà 404.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

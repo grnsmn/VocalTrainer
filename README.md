@@ -9,11 +9,6 @@
 ## Demo
 ### If you are curious to try it out, you can check the [Web Demo](https://vocaltrainer.netlify.app/)
 
-<p align="center">
-  <img src="./assets/Demo_web.png" alt="web_demo" height="450" />
-  <img src="./assets/Demo_android.png" alt="android_demo" height="450" />
-</p>
-
 ## Description
 
 The Vocal Trainer app is a mobile application designed to help singers improve their vocal skills through targeted exercises. The app offers several exercise sections:
@@ -70,8 +65,8 @@ and uploaded by [EAS Submit](https://docs.expo.dev/submit/android/) through the
 ```sh
 # 1. Bump the version in app.json and package.json (keep them in sync)
 # 2. Commit, then tag and push
-git tag v3.0.0
-git push origin v3.0.0
+git tag v4.0.0
+git push origin v4.0.0
 ```
 
 Pushing a `v*` tag builds the `production` profile and submits it. Merging to
