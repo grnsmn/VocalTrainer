@@ -1,16 +1,19 @@
 {
+  "extends": "expo/tsconfig.base",
   "compilerOptions": {
+    "strict": true,
     "paths": {
       "@/*": [
-        "./*"
+        "./src/*"
       ],
-      "tailwind.config": [
-        "./tailwind.config.js"
+      "@/assets/*": [
+        "./assets/*"
       ]
     }
   },
-  "exclude": [
-    "node_modules"
-  ],
-  "extends": "expo/tsconfig.base"
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    "nativewind-env.d.ts"
+  ]
 }
