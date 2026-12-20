@@ -34,7 +34,7 @@ import {
 } from '@/features/piano/scales';
 import { useUi } from '@/features/ui/store';
 import { useI18n } from '@/i18n';
-import { PianoKeyboard, usePianoPlayer } from '@/lib/piano-keyboard';
+import { PianoKeyboard, usePianoPlayer } from 'react-native-piano-keyboard';
 import { colors } from '@/theme/colors';
 
 const DEFAULT_BPM = 80;
