@@ -57,7 +57,7 @@ export default function RootLayout() {
 						contentStyle: { backgroundColor: colors.background },
 					}}
 				>
-					<Stack.Protected guard={true /* TEMP-PROVA */}>
+					<Stack.Protected guard={!!user}>
 						<Stack.Screen name="(tabs)" />
 						<Stack.Screen name="breathe/[family]" />
 						<Stack.Screen name="training/[family]/[id]" />

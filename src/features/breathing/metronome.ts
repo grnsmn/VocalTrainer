@@ -224,7 +224,8 @@ export function useMetronome({
 
 	const toggle = useCallback(() => {
 		if (playing) pause();
-		else start(upcoming.current, bpm, PRECOUNT);
+		// Count-in only when starting from the beginning, not when resuming a paused exercise
+		else start(upcoming.current, bpm, upcoming.current === START ? PRECOUNT : 0);
 	}, [playing, pause, start, bpm]);
 
 	// Exercise changed: reset to the start, paused. State is adjusted during
