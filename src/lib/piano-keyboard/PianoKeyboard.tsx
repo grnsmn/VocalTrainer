@@ -9,6 +9,7 @@ import {
 	View,
 } from 'react-native';
 
+import { useComputerKeyboard } from './computerKeyboard';
 import { layoutKeyboard, type PianoKey } from './layout';
 import { noteToMidi } from './notes';
 
@@ -42,7 +43,18 @@ export type PianoKeyboardProps = {
 	endNote?: string;
 	/** Keys to highlight, as note names; enharmonics match ("Db3" lights "C#3") */
 	activeNotes?: readonly string[];
+	/** A key goes down (touch, click or computer key) */
 	onPressKey?: (note: string) => void;
+	/** The same key comes back up: pair with onPressKey for held notes */
+	onReleaseKey?: (note: string) => void;
+	/** Keys ignore presses */
+	disabled?: boolean;
+	/**
+	 * Web only: play from the computer keyboard (A–K white keys, W E T Y U black
+	 * keys, Z/X octave down/up). The A key starts on `computerKeyboardStart`.
+	 */
+	computerKeyboard?: boolean;
+	computerKeyboardStart?: string;
 	whiteKeyWidth?: number;
 	height?: number;
 	colors?: Partial<PianoColors>;
@@ -65,6 +77,10 @@ export function PianoKeyboard({
 	endNote = 'C5',
 	activeNotes = [],
 	onPressKey,
+	onReleaseKey,
+	disabled = false,
+	computerKeyboard = false,
+	computerKeyboardStart = 'C3',
 	whiteKeyWidth = 44,
 	height = 170,
 	colors: colorOverrides,
@@ -90,9 +106,20 @@ export function PianoKeyboard({
 		[activeNotes],
 	);
 
+	const typed = useComputerKeyboard({
+		enabled: computerKeyboard && !disabled,
+		baseMidi: noteToMidi(computerKeyboardStart) ?? startMidi,
+		minMidi: layout.keys[0]?.midi ?? startMidi,
+		maxMidi: layout.keys.at(-1)?.midi ?? endMidi,
+		onPress: onPressKey,
+		onRelease: onReleaseKey,
+	});
+
 	const scroll = useRef<ScrollViewInstance>(null);
 	const [viewportWidth, setViewportWidth] = useState(0);
-	const firstActive = layout.keys.find(k => active.has(k.midi));
+	// Keys played from the computer keyboard count as highlighted too
+	const lit = (midi: number) => active.has(midi) || typed.has(midi);
+	const firstActive = layout.keys.find(k => lit(k.midi));
 	useEffect(() => {
 		if (!followActive || !firstActive || viewportWidth === 0) return;
 		const x = firstActive.left + firstActive.width / 2 - viewportWidth / 2;
@@ -109,7 +136,9 @@ export function PianoKeyboard({
 	const keyProps = {
 		colors,
 		height,
+		disabled,
 		onPressKey,
+		onReleaseKey,
 		keyLabel,
 		keyAccessibilityLabel,
 	};
@@ -132,7 +161,7 @@ export function PianoKeyboard({
 						<Key
 							key={k.midi}
 							pianoKey={k}
-							active={active.has(k.midi)}
+							active={lit(k.midi)}
 							showLabel={
 								labels === 'all' ||
 								(labels === 'c' && k.note.startsWith('C'))
@@ -144,7 +173,7 @@ export function PianoKeyboard({
 						<Key
 							key={k.midi}
 							pianoKey={k}
-							active={active.has(k.midi)}
+							active={lit(k.midi)}
 							showLabel={false}
 							{...keyProps}
 						/>
@@ -161,7 +190,9 @@ const Key = memo(function Key({
 	showLabel,
 	colors,
 	height,
+	disabled,
 	onPressKey,
+	onReleaseKey,
 	keyLabel,
 	keyAccessibilityLabel,
 }: {
@@ -170,7 +201,9 @@ const Key = memo(function Key({
 	showLabel: boolean;
 	colors: PianoColors;
 	height: number;
+	disabled: boolean;
 	onPressKey?: (note: string) => void;
+	onReleaseKey?: (note: string) => void;
 	keyLabel: (note: string) => string;
 	keyAccessibilityLabel: (note: string) => string;
 }) {
@@ -182,12 +215,16 @@ const Key = memo(function Key({
 		<Pressable
 			accessibilityRole="button"
 			accessibilityLabel={keyAccessibilityLabel(k.note)}
-			accessibilityState={{ selected: active }}
+			accessibilityState={{ selected: active, disabled }}
+			disabled={disabled}
 			onPressIn={() => {
 				setPressed(true);
 				onPressKey?.(k.note);
 			}}
-			onPressOut={() => setPressed(false)}
+			onPressOut={() => {
+				setPressed(false);
+				onReleaseKey?.(k.note);
+			}}
 			android_disableSound
 			style={[
 				styles.key,

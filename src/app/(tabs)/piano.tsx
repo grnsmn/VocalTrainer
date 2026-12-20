@@ -7,7 +7,10 @@ import { Chip } from '@/components/Chip';
 import { ProgressSegments } from '@/components/ProgressSegments';
 import { Screen } from '@/components/Screen';
 import { Txt } from '@/components/Txt';
-import { noteLabel as formatNote, useNoteNaming } from '@/features/piano/labels';
+import {
+	noteLabel as formatNote,
+	useNoteNaming,
+} from '@/features/piano/labels';
 import {
 	buildScaleSequence,
 	KEYS,
@@ -232,7 +235,9 @@ export default function PianoScreen() {
 					startNote={RANGE.start}
 					endNote={RANGE.end}
 					activeNotes={current ? [current] : []}
-					onPressKey={player.playNote}
+					onPressKey={note => player.noteOn(note)}
+					onReleaseKey={player.noteOff}
+					computerKeyboard
 					colors={KEYBOARD_COLORS}
 					height={150}
 					keyLabel={noteLabel}
