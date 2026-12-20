@@ -1,6 +1,5 @@
 export const it = {
 	common: {
-		profile: 'Profilo',
 		back: 'Indietro',
 		close: 'Chiudi',
 		start: 'Avvia',
@@ -11,7 +10,6 @@ export const it = {
 		finish: 'Fine',
 		forward: 'Avanti',
 		restart: 'Da capo',
-		loading: 'Caricamento...',
 		version: 'versione',
 	},
 	nav: {
@@ -51,14 +49,8 @@ export const it = {
 		completedCount: '%{done} di %{total} completati',
 		trainInSequence: 'Allena in sequenza',
 		untimed: 'Senza metronomo',
-		cycles: '%{count} cicli',
 		cyclesBeats: '%{cycles} cicli · %{beats} tempi',
 		stepsBeats: '%{steps} passi · %{beats} tempi',
-		stepLabel: 'passo',
-		stepsLabel: 'passi',
-		cycleLabel: 'ciclo',
-		cyclesLabel: 'cicli',
-		indexOf: '%{index} di %{total}',
 	},
 	training: {
 		exerciseNotFound: 'Esercizio non trovato',
@@ -67,11 +59,8 @@ export const it = {
 		stepsLabel: 'passi',
 		cycleLabel: 'ciclo',
 		cyclesLabel: 'cicli',
-		instructionOpen: 'Prima di iniziare',
 		beforeStart: 'Prima di iniziare',
 		cycle: 'Il ciclo',
-		stepsBeatsCycles: '%{steps} passi · %{beats} tempi · %{cycles} cicli',
-		stepsBeats: '%{steps} passi · %{beats} tempi',
 		step: 'Passo %{step}',
 		stepOf: 'di %{total}',
 		ready: 'Pronto',
@@ -80,8 +69,6 @@ export const it = {
 		decreaseBpm: 'Diminuisci BPM',
 		increaseBpm: 'Aumenta BPM',
 		expoGoSound: 'Click non disponibili in Expo Go: servono nell’app installata.',
-		start: 'Avvia',
-		pause: 'Pausa',
 		restart: 'Ricomincia l’esercizio da capo',
 		previousExercise: 'Esercizio precedente',
 		nextExercise: 'Esercizio successivo',
@@ -122,7 +109,6 @@ export const it = {
 		paused: 'In pausa',
 	},
 	piano: {
-		title: 'Piano',
 		comingSoon: 'Il piano arriva a breve',
 		preview: 'In questa versione di prova ci sono respirazione e vocalizzi. La tastiera Do2–Do5 è il prossimo passo.',
 	},
@@ -163,6 +149,7 @@ export const it = {
 	},
 	authErrors: {
 		invalidEmail: 'L’indirizzo email non è valido.',
+		googleUnavailable: 'Accesso con Google non disponibile su questo dispositivo.',
 		invalidCredentials: 'Email o password non corrette.',
 		emailInUse: 'Esiste già un account con questa email.',
 		weakPassword: 'La password deve avere almeno 6 caratteri.',
@@ -178,7 +165,6 @@ export const it = {
 
 export const en = {
 	common: {
-		profile: 'Profile',
 		back: 'Back',
 		close: 'Close',
 		start: 'Start',
@@ -189,7 +175,6 @@ export const en = {
 		finish: 'Finish',
 		forward: 'Next',
 		restart: 'Restart',
-		loading: 'Loading...',
 		version: 'version',
 	},
 	nav: {
@@ -229,14 +214,8 @@ export const en = {
 		completedCount: '%{done} of %{total} completed',
 		trainInSequence: 'Train in sequence',
 		untimed: 'No metronome',
-		cycles: '%{count} cycles',
 		cyclesBeats: '%{cycles} cycles · %{beats} beats',
 		stepsBeats: '%{steps} steps · %{beats} beats',
-		stepLabel: 'step',
-		stepsLabel: 'steps',
-		cycleLabel: 'cycle',
-		cyclesLabel: 'cycles',
-		indexOf: '%{index} of %{total}',
 	},
 	training: {
 		exerciseNotFound: 'Exercise not found',
@@ -245,11 +224,8 @@ export const en = {
 		stepsLabel: 'steps',
 		cycleLabel: 'cycle',
 		cyclesLabel: 'cycles',
-		instructionOpen: 'Before you start',
 		beforeStart: 'Before you start',
 		cycle: 'The cycle',
-		stepsBeatsCycles: '%{steps} steps · %{beats} beats · %{cycles} cycles',
-		stepsBeats: '%{steps} steps · %{beats} beats',
 		step: 'Step %{step}',
 		stepOf: 'of %{total}',
 		ready: 'Ready',
@@ -258,8 +234,6 @@ export const en = {
 		decreaseBpm: 'Decrease BPM',
 		increaseBpm: 'Increase BPM',
 		expoGoSound: 'Clicks are unavailable in Expo Go: they work in the installed app.',
-		start: 'Start',
-		pause: 'Pause',
 		restart: 'Restart exercise',
 		previousExercise: 'Previous exercise',
 		nextExercise: 'Next exercise',
@@ -300,7 +274,6 @@ export const en = {
 		paused: 'Paused',
 	},
 	piano: {
-		title: 'Piano',
 		comingSoon: 'Piano coming soon',
 		preview: 'This preview includes breathing and vocal exercises. The C2–C5 keyboard is the next step.',
 	},
@@ -341,6 +314,7 @@ export const en = {
 	},
 	authErrors: {
 		invalidEmail: 'The email address is invalid.',
+		googleUnavailable: 'Google sign-in is not available on this device.',
 		invalidCredentials: 'Incorrect email or password.',
 		emailInUse: 'An account already exists for this email.',
 		weakPassword: 'Password must contain at least 6 characters.',

@@ -1,6 +1,5 @@
 import type { LucideIcon } from 'lucide-react-native';
-import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, type PressableProps, View } from 'react-native';
+import { ActivityIndicator, Pressable, type PressableProps } from 'react-native';
 
 import { colors } from '@/theme/colors';
 
@@ -77,8 +76,4 @@ export function IconButton({
 			/>
 		</Pressable>
 	);
-}
-
-export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-	return <View className={`bg-card border border-border rounded-[20px] p-4 ${className}`}>{children}</View>;
 }
