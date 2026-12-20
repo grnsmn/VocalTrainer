@@ -29,7 +29,7 @@ export function Header({
 		<View className="flex-row items-center gap-3">
 			<IconButton icon={ChevronLeft} label={t('common.back')} onPress={() => goBack(fallback)} />
 			<View className="flex-1 min-w-0">
-				{eyebrow ? <Txt variant="caption" numberOfLines={1}>{eyebrow}</Txt> : null}
+				{eyebrow ? <Txt variant="caption" className="mb-1" numberOfLines={1}>{eyebrow}</Txt> : null}
 				<Txt className="font-heading text-[22px] leading-[26px]" numberOfLines={2}>
 					{title}
 				</Txt>

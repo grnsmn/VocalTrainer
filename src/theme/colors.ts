@@ -16,4 +16,10 @@ export const colors = {
 	/** Completed steps and exercises */
 	success: '#6FDB9E',
 	danger: '#FF7878',
+	/** Vivid phase colors: the step in progress lights up over its regular color */
+	primaryVivid: '#3FB6FF',
+	exhaleVivid: '#3D7BE8',
+	peachVivid: '#FF8E57',
+	/** Count-in before an exercise starts: apart from every breathing phase */
+	countIn: '#C3B5FF',
 } as const;
