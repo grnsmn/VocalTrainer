@@ -55,6 +55,13 @@ Draws the keys and reports presses; it makes no sound by itself.
 `noteToMidi`, `midiToNote`, `isBlackKey`, `midiToFrequency`, `layoutKeyboard`,
 `createPianoSynth`, `useComputerKeyboard`.
 
+## Version 2.0: a breaking release
+
+Decided: 2.0 is a new, incompatible version of `react-native-piano-keyboard`,
+with no aliases for the 1.0.3 API. `startKey`, `endKey`, `keyDisabled`,
+`MidiProvider` and `useMidi` are gone; a short migration guide from 1.0.3
+replaces any compatibility layer.
+
 ## Still to do before 2.0
 
 - Piano samples with a clear license, as an instrument to choose next to the synth.
