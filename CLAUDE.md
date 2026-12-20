@@ -137,3 +137,16 @@ npx expo-doctor
 4. Avoid gratuitous refactoring and unnecessary file moves.
 5. Update directly related documentation only if behavior or conventions change.
 6. Verify lint, typecheck, and `expo-doctor` for native or EAS changes.
+
+## Git and commits
+
+- Use Conventional Commits for commit messages.
+- Common types include `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `build`, `ci`, `perf`, `chore`, and `revert`.
+- Use this format:
+
+```text
+<type>(<scope>): <short description>
+```
+
+- Keep commit messages to a maximum of 150 characters, including any scope and body.
+- Use imperative, concise descriptions such as `feat(i18n): add persisted language switch`.
