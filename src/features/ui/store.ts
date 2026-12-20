@@ -3,6 +3,8 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 export type Language = 'it' | 'en';
+/** Note names: Do Re Mi (Italian) or C D E (international) */
+export type NoteNaming = 'italian' | 'international';
 
 type UiState = {
 	/** Desktop sidebar: null = decided by window width, true/false = user's choice */
@@ -10,6 +12,9 @@ type UiState = {
 	setSidebarCollapsed: (v: boolean) => void;
 	language: Language | null;
 	setLanguage: (language: Language) => void;
+	/** null = follows the language */
+	noteNaming: NoteNaming | null;
+	setNoteNaming: (noteNaming: NoteNaming) => void;
 };
 
 export const useUi = create<UiState>()(
@@ -19,6 +24,8 @@ export const useUi = create<UiState>()(
 			setSidebarCollapsed: v => set({ sidebarCollapsed: v }),
 			language: null,
 			setLanguage: language => set({ language }),
+			noteNaming: null,
+			setNoteNaming: noteNaming => set({ noteNaming }),
 		}),
 		{ name: 'vocal-trainer-ui', storage: createJSONStorage(() => AsyncStorage) },
 	),

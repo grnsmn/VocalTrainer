@@ -43,6 +43,7 @@
     "react-native-web": "~0.21.4",
     "react-native-worklets": "0.13.3",
     "tailwindcss": "^3.4.17",
+    "tonal": "^6.20.0",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
