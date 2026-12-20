@@ -25,6 +25,9 @@ export function GluestackUIProvider({
   style?: ViewProps['style'];
 }) {
   const { colorScheme, setColorScheme } = useColorScheme();
+  // A fixed mode wins over the device theme: reading the system scheme here showed
+  // light tokens on an Android device in light mode, though the app is dark only.
+  const scheme = mode === 'system' ? (colorScheme ?? 'light') : mode;
 
   useEffect(() => {
     setColorScheme(mode);
@@ -34,7 +37,7 @@ export function GluestackUIProvider({
   return (
     <View
       style={[
-        config[colorScheme!],
+        config[scheme],
         { flex: 1, height: '100%', width: '100%' },
         props.style,
       ]}
