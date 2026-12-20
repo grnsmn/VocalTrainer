@@ -1,6 +1,16 @@
-import { Minus, Play, Plus, Square } from 'lucide-react-native';
+import {
+	Keyboard,
+	type LucideIcon,
+	Minus,
+	Play,
+	Plus,
+	Pointer,
+	Square,
+	ChevronDown,
+	Info,
+} from 'lucide-react-native';
 import { type ReactNode, useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 
 import { IconButton } from '@/components/Buttons';
 import { Chip } from '@/components/Chip';
@@ -22,6 +32,7 @@ import {
 	START_OCTAVES,
 	type StartOctave,
 } from '@/features/piano/scales';
+import { useUi } from '@/features/ui/store';
 import { useI18n } from '@/i18n';
 import { PianoKeyboard, usePianoPlayer } from '@/lib/piano-keyboard';
 import { colors } from '@/theme/colors';
@@ -59,6 +70,8 @@ export default function PianoScreen() {
 	const [bpm, setBpm] = useState(DEFAULT_BPM);
 	const player = usePianoPlayer();
 	const naming = useNoteNaming();
+	const introCollapsed = useUi(st => st.pianoIntroCollapsed);
+	const setIntroCollapsed = useUi(st => st.setPianoIntroCollapsed);
 	const noteLabel = (note: string) => formatNote(note, naming);
 
 	const sequence = useMemo(
@@ -85,6 +98,43 @@ export default function PianoScreen() {
 				<Txt variant="title" className="mt-1">
 					{t('nav.piano')}
 				</Txt>
+			</View>
+
+			<View className="bg-card border border-border rounded-[20px] overflow-hidden">
+				<Pressable
+					accessibilityRole="button"
+					accessibilityState={{ expanded: !introCollapsed }}
+					onPress={() => setIntroCollapsed(!introCollapsed)}
+					className="flex-row items-center gap-3 px-4 min-h-12 active:opacity-70"
+				>
+					<Info size={18} color={colors.primary} />
+					<Txt className="flex-1 font-body-semibold text-[15px]">
+						{t('piano.howItWorks')}
+					</Txt>
+					<ChevronDown
+						size={18}
+						color={colors.muted}
+						style={{
+							transform: [
+								{ rotate: introCollapsed ? '0deg' : '180deg' },
+							],
+						}}
+					/>
+				</Pressable>
+				{!introCollapsed && (
+					<View className="px-4 pb-4 gap-2.5">
+						<Txt className="font-body text-[15px] leading-[22px]">
+							{t('piano.intro')}
+						</Txt>
+						<Tip icon={Pointer} text={t('piano.introTap')} />
+						{Platform.OS === 'web' && (
+							<Tip
+								icon={Keyboard}
+								text={t('piano.introComputer')}
+							/>
+						)}
+					</View>
+				)}
 			</View>
 
 			<View className="gap-3">
@@ -257,6 +307,17 @@ function Section({ label, children }: { label: string; children: ReactNode }) {
 				{label}
 			</Txt>
 			{children}
+		</View>
+	);
+}
+
+function Tip({ icon: Icon, text }: { icon: LucideIcon; text: string }) {
+	return (
+		<View className="flex-row items-start gap-2.5">
+			<Icon size={16} color={colors.peach} style={{ marginTop: 2 }} />
+			<Txt variant="caption" className="flex-1 text-sm leading-5">
+				{text}
+			</Txt>
 		</View>
 	);
 }

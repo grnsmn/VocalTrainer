@@ -15,6 +15,9 @@ type UiState = {
 	/** null = follows the language */
 	noteNaming: NoteNaming | null;
 	setNoteNaming: (noteNaming: NoteNaming) => void;
+	/** The piano screen's "How it works" card is collapsed */
+	pianoIntroCollapsed: boolean;
+	setPianoIntroCollapsed: (collapsed: boolean) => void;
 };
 
 export const useUi = create<UiState>()(
@@ -26,6 +29,8 @@ export const useUi = create<UiState>()(
 			setLanguage: language => set({ language }),
 			noteNaming: null,
 			setNoteNaming: noteNaming => set({ noteNaming }),
+			pianoIntroCollapsed: false,
+			setPianoIntroCollapsed: pianoIntroCollapsed => set({ pianoIntroCollapsed }),
 		}),
 		{ name: 'vocal-trainer-ui', storage: createJSONStorage(() => AsyncStorage) },
 	),
