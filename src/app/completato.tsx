@@ -40,7 +40,7 @@ export default function CompletedScreen() {
 				<View className="flex-1 items-center justify-center">
 					<View className="w-[220px] h-[220px] rounded-full border border-border items-center justify-center">
 						<View className="w-[176px] h-[176px] rounded-full bg-card items-center justify-center">
-							<View className="w-[124px] h-[124px] rounded-full bg-primary items-center justify-center">
+							<View className="w-[124px] h-[124px] rounded-full bg-success items-center justify-center">
 								<Check size={60} color={colors.onPrimary} strokeWidth={2} />
 							</View>
 						</View>

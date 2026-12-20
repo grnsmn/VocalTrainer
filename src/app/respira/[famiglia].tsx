@@ -56,7 +56,7 @@ export default function ExerciseListScreen() {
 							subtitle={[meta, e.description].filter(Boolean).join(' · ')}
 							highlighted={isNext}
 							leading={
-								<View className={`w-11 h-11 rounded-full items-center justify-center ${isDone ? 'bg-foreground' : isNext ? 'bg-primary' : 'bg-secondary'}`}>
+								<View className={`w-11 h-11 rounded-full items-center justify-center ${isDone ? 'bg-success' : isNext ? 'bg-primary' : 'bg-secondary'}`}>
 									{isDone ? (
 										<Check size={22} color={colors.background} strokeWidth={2.4} />
 									) : (
