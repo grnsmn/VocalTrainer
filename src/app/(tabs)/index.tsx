@@ -11,15 +11,15 @@ import { breathingIcon, vocalIcon } from '@/features/breathing/icons';
 import { streak, today, useProgress } from '@/features/progress/store';
 import { vocalCategories } from '@/features/vocal/api';
 import { colors } from '@/theme/colors';
+import { useI18n } from '@/i18n';
 
-const DAY_LETTERS = ['D', 'L', 'M', 'M', 'G', 'V', 'S'];
-
-function greeting() {
+function greeting(goodMorning: string, goodAfternoon: string, goodEvening: string) {
 	const h = new Date().getHours();
-	return h < 13 ? 'Buongiorno' : h < 18 ? 'Buon pomeriggio' : 'Buonasera';
+	return h < 13 ? goodMorning : h < 18 ? goodAfternoon : goodEvening;
 }
 
 function Section({ title, sub, onAll, children }: { title: string; sub: string; onAll: () => void; children: React.ReactNode }) {
+	const { t } = useI18n();
 	return (
 		<View className="gap-2.5">
 			<View className="flex-row items-baseline justify-between">
@@ -27,7 +27,7 @@ function Section({ title, sub, onAll, children }: { title: string; sub: string; 
 					{title} <Txt variant="caption" className="text-xs">{sub}</Txt>
 				</Txt>
 				<Pressable onPress={onAll} accessibilityRole="link" hitSlop={8}>
-					<Txt className="font-body-medium text-sm text-primary">Vedi tutto</Txt>
+					<Txt className="font-body-medium text-sm text-primary">{t('home.seeAll')}</Txt>
 				</Pressable>
 			</View>
 			<ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-5" contentContainerClassName="px-5 gap-3">
@@ -38,6 +38,7 @@ function Section({ title, sub, onAll, children }: { title: string; sub: string; 
 }
 
 export default function HomeScreen() {
+	const { t } = useI18n();
 	const user = useAuth(s => s.user);
 	const { families } = useFamilies();
 	const { days, last } = useProgress();
@@ -47,7 +48,7 @@ export default function HomeScreen() {
 	const week = Array.from({ length: 7 }, (_, i) => {
 		const d = new Date();
 		d.setDate(d.getDate() - (6 - i));
-		return { letter: DAY_LETTERS[d.getDay()], done: daySet.has(today(d)) };
+		return { letter: new Intl.DateTimeFormat(undefined, { weekday: 'narrow' }).format(d).slice(0, 1), done: daySet.has(today(d)) };
 	});
 	const count = streak(days);
 
@@ -70,14 +71,14 @@ export default function HomeScreen() {
 			<View className="flex-row items-center justify-between gap-3">
 				<View className="flex-1">
 					<Txt variant="caption" className="text-sm">
-						{greeting()}{name ? `, ${name}` : ''}
+						{greeting(t('home.goodMorning'), t('home.goodAfternoon'), t('home.goodEvening'))}{name ? `, ${name}` : ''}
 					</Txt>
-					<Txt variant="title" className="mt-1">Pronto a scaldare la voce?</Txt>
+					<Txt variant="title" className="mt-1">{t('home.title')}</Txt>
 				</View>
 				<Pressable
 					onPress={() => router.push('/profile')}
 					accessibilityRole="button"
-					accessibilityLabel="Profilo"
+					accessibilityLabel={t('home.profile')}
 					className="w-11 h-11 rounded-full bg-secondary border border-border items-center justify-center"
 				>
 					<Txt className="font-heading text-[17px]">{initial}</Txt>
@@ -88,7 +89,7 @@ export default function HomeScreen() {
 				<View className="flex-row items-center gap-2">
 					<Flame size={20} color={colors.primary} />
 					<Txt className="font-heading text-base">
-						{count === 0 ? 'Inizia la tua serie oggi' : count === 1 ? '1 giorno di fila' : `${count} giorni di fila`}
+						{count === 0 ? t('home.startStreak') : count === 1 ? t('home.oneDayStreak') : t('home.daysStreak', { count })}
 					</Txt>
 				</View>
 				<View className="flex-row gap-1.5">
@@ -110,7 +111,7 @@ export default function HomeScreen() {
 					className="flex-row items-center justify-between gap-3 bg-primary rounded-3xl py-4 pl-5 pr-4 active:opacity-90"
 				>
 					<View className="flex-1">
-						<Txt variant="eyebrow" className="text-primary-foreground">{last ? 'Continua' : 'Inizia'}</Txt>
+						<Txt variant="eyebrow" className="text-primary-foreground">{last ? t('home.continue') : t('home.startExercise')}</Txt>
 						<Txt className="font-heading text-xl text-primary-foreground mt-1">{continueTarget.title}</Txt>
 						<Txt className="font-body text-[13px] text-primary-foreground">{continueTarget.subtitle}</Txt>
 					</View>
@@ -120,19 +121,19 @@ export default function HomeScreen() {
 				</Pressable>
 			)}
 
-			<Section title="Respirazione" sub={`${families.length} categorie`} onAll={() => router.push('/breathe')}>
+			<Section title={t('home.breathing')} sub={t('home.categories', { count: families.length })} onAll={() => router.push('/breathe')}>
 				{families.map(f => (
 					<Tile
 						key={f.id}
 						icon={breathingIcon(f.id)}
 						title={f.id}
-						meta={`${f.exercises.length} esercizi`}
+						meta={t(f.exercises.length === 1 ? 'home.exercise' : 'home.exercises', { count: f.exercises.length })}
 						onPress={() => router.push({ pathname: '/breathe/[family]', params: { family: f.id } })}
 					/>
 				))}
 			</Section>
 
-			<Section title="Vocalizzi" sub="voce maschile" onAll={() => router.push('/vocal')}>
+			<Section title={t('home.vocal')} sub={t('home.maleVoice')} onAll={() => router.push('/vocal')}>
 				{vocalCategories.map(c => (
 					<Tile
 						key={c}
@@ -146,7 +147,7 @@ export default function HomeScreen() {
 			<ListRow
 				icon={KeyboardMusic}
 				title="Piano"
-				subtitle="Trova la nota di partenza · Do2–Do5"
+				subtitle={t('home.pianoSubtitle')}
 				onPress={() => router.push('/piano')}
 			/>
 		</Screen>

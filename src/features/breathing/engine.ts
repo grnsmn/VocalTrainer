@@ -7,13 +7,15 @@ export function phaseOf(definition: string): Phase {
 	const t = definition.trim().toLowerCase();
 	if (t.startsWith('inspir')) return 'in';
 	if (t.startsWith('espir')) return 'out';
+	if (t.startsWith('inhale')) return 'in';
+	if (t.startsWith('exhale')) return 'out';
 	return 'hold';
 }
 
 export const phaseLabel: Record<Phase, string> = {
-	in: 'Inspira',
-	out: 'Espira',
-	hold: 'Apnea',
+	in: 'training.phaseIn',
+	out: 'training.phaseOut',
+	hold: 'training.phaseHold',
 };
 
 export type Position = { cycle: number; step: number; beat: number };

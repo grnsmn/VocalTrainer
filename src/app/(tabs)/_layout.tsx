@@ -7,6 +7,7 @@ import { FloatingTabBar } from '@/components/FloatingTabBar';
 import { Txt } from '@/components/Txt';
 import { useUi } from '@/features/ui/store';
 import { SIDEBAR_FROM } from '@/features/ui/tabBar';
+import { useI18n } from '@/i18n';
 import { colors } from '@/theme/colors';
 
 /** Below this width the sidebar starts collapsed (icons only), unless the user chose otherwise. */
@@ -16,6 +17,7 @@ const NARROW = 76;
 
 function Sidebar({ collapsed, onToggle, ...props }: BottomTabBarProps & { collapsed: boolean; onToggle: () => void }) {
 	const Icon = collapsed ? PanelLeftOpen : PanelLeftClose;
+	const { t } = useI18n();
 	return (
 		<View
 			style={{
@@ -50,7 +52,7 @@ function Sidebar({ collapsed, onToggle, ...props }: BottomTabBarProps & { collap
 				<Pressable
 					onPress={onToggle}
 					accessibilityRole="button"
-					accessibilityLabel={collapsed ? 'Espandi la barra laterale' : 'Riduci la barra laterale a icone'}
+					accessibilityLabel={collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')}
 					accessibilityState={{ expanded: !collapsed }}
 					hitSlop={6}
 					className="w-11 h-11 rounded-full items-center justify-center active:bg-secondary"
@@ -65,6 +67,7 @@ function Sidebar({ collapsed, onToggle, ...props }: BottomTabBarProps & { collap
 
 export default function TabsLayout() {
 	const { width } = useWindowDimensions();
+	const { t } = useI18n();
 	const sidebar = width >= SIDEBAR_FROM;
 	const choice = useUi(s => s.sidebarCollapsed);
 	const setCollapsed = useUi(s => s.setSidebarCollapsed);
@@ -114,25 +117,25 @@ export default function TabsLayout() {
 		>
 			<Tabs.Screen
 				name="index"
-				options={{ title: 'Oggi', tabBarAccessibilityLabel: 'Oggi', tabBarIcon: ({ color }) => <House color={color} size={sidebar ? 22 : 20} /> }}
+				options={{ title: t('nav.today'), tabBarAccessibilityLabel: t('nav.today'), tabBarIcon: ({ color }) => <House color={color} size={sidebar ? 22 : 20} /> }}
 			/>
 			<Tabs.Screen
 				name="breathe"
-				options={{ title: 'Respira', tabBarAccessibilityLabel: 'Respira', tabBarIcon: ({ color }) => <Wind color={color} size={sidebar ? 22 : 20} /> }}
+				options={{ title: t('nav.breathe'), tabBarAccessibilityLabel: t('nav.breathe'), tabBarIcon: ({ color }) => <Wind color={color} size={sidebar ? 22 : 20} /> }}
 			/>
 			<Tabs.Screen
 				name="vocal"
 				options={{
-					title: 'Vocalizzi',
-					tabBarAccessibilityLabel: 'Vocalizzi',
+					title: t('nav.vocal'),
+					tabBarAccessibilityLabel: t('nav.vocal'),
 					tabBarIcon: ({ color }) => <AudioLines color={color} size={sidebar ? 22 : 20} />,
 				}}
 			/>
 			<Tabs.Screen
 				name="piano"
 				options={{
-					title: 'Piano',
-					tabBarAccessibilityLabel: 'Piano',
+					title: t('nav.piano'),
+					tabBarAccessibilityLabel: t('nav.piano'),
 					tabBarIcon: ({ color }) => <KeyboardMusic color={color} size={sidebar ? 22 : 20} />,
 				}}
 			/>

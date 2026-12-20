@@ -12,10 +12,12 @@ import { Txt } from '@/components/Txt';
 import { useProgress } from '@/features/progress/store';
 import { listTracks, type Track, trackUrl } from '@/features/vocal/api';
 import { colors } from '@/theme/colors';
+import { i18n, useI18n } from '@/i18n';
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 export default function TracksScreen() {
+	const { t } = useI18n();
 	const { category } = useLocalSearchParams<{ category: string }>();
 	// Tracks remember their category, so switching category shows the loading
 	// state again without resetting state inside the effect.
@@ -33,7 +35,7 @@ export default function TracksScreen() {
 		const cat = category ?? '';
 		listTracks(cat)
 			.then(t => alive && setLoaded({ cat, tracks: t }))
-			.catch(() => alive && setError('Non riesco a caricare le tracce. Controlla la connessione.'));
+			.catch(() => alive && setError(i18n.t('vocal.loadError')));
 		return () => {
 			alive = false;
 		};
@@ -51,9 +53,9 @@ export default function TracksScreen() {
 			const uri = await trackUrl(track);
 			player.replace({ uri });
 			player.play();
-			setLast({ kind: 'vocal', category: category ?? '', title: `${category} · ${track.title}`, subtitle: 'Vocalizzi · voce maschile' });
+			setLast({ kind: 'vocal', category: category ?? '', title: `${category} · ${track.title}`, subtitle: t('vocal.guideTracks') });
 		} catch {
-			setError('Non riesco a riprodurre questa traccia.');
+			setError(t('vocal.playError'));
 			setSelected(null);
 		} finally {
 			setLoadingUrl(false);
@@ -71,20 +73,20 @@ export default function TracksScreen() {
 	return (
 		<View className="flex-1 bg-background">
 			<Screen>
-				<Header eyebrow="Vocalizzi · voce maschile" title={category ?? ''} fallback="/vocal" />
+				<Header eyebrow={t('vocal.guideTracks')} title={category ?? ''} fallback="/vocal" />
 				{!tracks && !error && <ActivityIndicator color={colors.primary} className="mt-8" />}
 				{error && <Txt className="font-body text-destructive">{error}</Txt>}
-				{tracks?.length === 0 && <Txt variant="caption">Nessuna traccia in questa categoria.</Txt>}
+				{tracks?.length === 0 && <Txt variant="caption">{t('vocal.noTracks')}</Txt>}
 				<View className="gap-2">
-					{tracks?.map(t => {
-						const isSel = selected === t.title;
+					{tracks?.map(track => {
+						const isSel = selected === track.title;
 						const isPlaying = isSel && status.playing;
 						return (
 							<Pressable
-								key={t.title}
-								onPress={() => playTrack(t)}
+								key={track.title}
+								onPress={() => playTrack(track)}
 								accessibilityRole="button"
-								accessibilityLabel={`${isPlaying ? 'Metti in pausa' : 'Riproduci'} ${t.title}`}
+								accessibilityLabel={`${isPlaying ? t('vocal.pauseTrack') : t('vocal.playTrack')} ${track.title}`}
 								className={`flex-row items-center gap-3.5 rounded-[20px] px-4 py-3 border active:opacity-80 ${isSel ? 'bg-secondary border-primary' : 'bg-card border-border'}`}
 							>
 								<View className={`w-10 h-10 rounded-full items-center justify-center ${isSel ? 'bg-primary' : 'bg-secondary'}`}>
@@ -97,8 +99,8 @@ export default function TracksScreen() {
 									)}
 								</View>
 								<View className="flex-1">
-									<Txt className="font-heading text-base capitalize">{t.title}</Txt>
-									{isSel && <Txt className="font-body-semibold text-xs text-primary">{isPlaying ? 'In riproduzione' : 'In pausa'}</Txt>}
+									<Txt className="font-heading text-base capitalize">{track.title}</Txt>
+									{isSel && <Txt className="font-body-semibold text-xs text-primary">{isPlaying ? t('vocal.playing') : t('vocal.paused')}</Txt>}
 								</View>
 							</Pressable>
 						);
@@ -116,11 +118,11 @@ export default function TracksScreen() {
 							</Txt>
 							<IconButton
 								icon={status.playing ? Pause : Play}
-								label={status.playing ? 'Pausa' : 'Riprendi'}
+								label={status.playing ? t('common.pause') : t('common.resume')}
 								filled
 								onPress={() => (status.playing ? player.pause() : player.play())}
 							/>
-							<IconButton icon={Square} label="Stop" onPress={stop} />
+							<IconButton icon={Square} label={t('common.stop')} onPress={stop} />
 						</View>
 						<View className="h-1 rounded-full bg-border mt-1">
 							<View className="h-1 rounded-full bg-foreground" style={{ width: `${Math.round(progress * 100)}%` }} />

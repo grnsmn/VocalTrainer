@@ -9,6 +9,7 @@ import { Txt } from '@/components/Txt';
 import { googleAvailable, signInWithGoogle } from '@/features/auth/google';
 import { authErrorMessage, isAuthCancel, login, register, resetPassword } from '@/features/auth/store';
 import { colors } from '@/theme/colors';
+import { useI18n } from '@/i18n';
 
 type Mode = 'login' | 'register';
 
@@ -25,6 +26,7 @@ function GoogleMark() {
 }
 
 export default function LoginScreen() {
+	const { t } = useI18n();
 	const [mode, setMode] = useState<Mode>('login');
 	const [email, setEmail] = useState('');
 	const [password, setPassword] = useState('');
@@ -37,7 +39,7 @@ export default function LoginScreen() {
 		setError(null);
 		setInfo(null);
 		if (!email.trim() || !password) {
-			setError('Inserisci email e password.');
+			setError(t('login.emailRequired'));
 			return;
 		}
 		setBusy(true);
@@ -66,12 +68,12 @@ export default function LoginScreen() {
 	const forgot = async () => {
 		setError(null);
 		if (!email.trim()) {
-			setError("Scrivi la tua email, poi premi di nuovo 'Password dimenticata?'.");
+			setError(t('login.resetPrompt'));
 			return;
 		}
 		try {
 			await resetPassword(email);
-			setInfo('Ti abbiamo inviato un link per reimpostare la password.');
+			setInfo(t('login.resetSent'));
 		} catch (e) {
 			setError(authErrorMessage(e));
 		}
@@ -89,7 +91,7 @@ export default function LoginScreen() {
 							<View className="w-[158px] h-[158px] rounded-full bg-card items-center justify-center">
 								<Image
 									source={require('@/assets/splash.png')}
-									accessibilityLabel="Microfono 3D con note musicali, logo di Vocal Trainer"
+									accessibilityLabel={t('login.logoLabel')}
 									style={{ width: 140, height: 140, borderRadius: 70 }}
 								/>
 							</View>
@@ -97,12 +99,12 @@ export default function LoginScreen() {
 					</View>
 
 					<Txt variant="title" className="text-[32px] leading-[36px]">
-						{mode === 'login' ? 'Bentornato.' : 'La tua voce, ogni giorno.'}
+						{mode === 'login' ? t('login.welcome') : t('login.createTitle')}
 					</Txt>
 					<Txt variant="caption" className="text-[15px] leading-[22px] -mt-2">
 						{mode === 'login'
-							? 'Accedi per riprendere da dove avevi lasciato.'
-							: 'Respirazione, vocalizzi e tastiera in un solo posto.'}
+							? t('login.loginSubtitle')
+							: t('login.registerSubtitle')}
 					</Txt>
 
 					<View
@@ -121,45 +123,45 @@ export default function LoginScreen() {
 								className={`flex-1 rounded-[20px] items-center justify-center ${mode === m ? 'bg-secondary' : ''}`}
 							>
 								<Txt className={`font-body-semibold text-sm ${mode === m ? 'text-foreground' : 'text-muted-foreground'}`}>
-									{m === 'login' ? 'Accedi' : 'Crea account'}
+									{m === 'login' ? t('login.login') : t('login.register')}
 								</Txt>
 							</Pressable>
 						))}
 					</View>
 
 					<View className="gap-1.5">
-						<Txt className="font-body-medium text-[13px] text-muted-foreground">Email</Txt>
+						<Txt className="font-body-medium text-[13px] text-muted-foreground">{t('login.email')}</Txt>
 						<TextInput
 							value={email}
 							onChangeText={setEmail}
-							placeholder="nome@email.it"
+							placeholder={t('login.emailPlaceholder')}
 							placeholderTextColor="#7E88A8"
 							autoCapitalize="none"
 							autoComplete="email"
 							keyboardType="email-address"
 							inputMode="email"
-							accessibilityLabel="Email"
+							accessibilityLabel={t('login.email')}
 							className={field}
 						/>
 					</View>
 					<View className="gap-1.5">
-						<Txt className="font-body-medium text-[13px] text-muted-foreground">Password</Txt>
+						<Txt className="font-body-medium text-[13px] text-muted-foreground">{t('login.password')}</Txt>
 						<View className="justify-center">
 							<TextInput
 								value={password}
 								onChangeText={setPassword}
-								placeholder="Almeno 6 caratteri"
+								placeholder={t('login.passwordPlaceholder')}
 								placeholderTextColor="#7E88A8"
 								secureTextEntry={!showPassword}
 								autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-								accessibilityLabel="Password"
+								accessibilityLabel={t('login.password')}
 								onSubmitEditing={submit}
 								className={`${field} pr-14`}
 							/>
 							<Pressable
 								onPress={() => setShowPassword(v => !v)}
 								accessibilityRole="button"
-								accessibilityLabel={showPassword ? 'Nascondi password' : 'Mostra password'}
+								accessibilityLabel={showPassword ? t('login.hidePassword') : t('login.showPassword')}
 								className="absolute right-1 w-11 h-11 items-center justify-center"
 							>
 								{showPassword ? (
@@ -176,7 +178,7 @@ export default function LoginScreen() {
 
 					<View className="flex-1 min-h-4" />
 					<PrimaryButton
-						label={mode === 'login' ? 'Accedi' : 'Crea account'}
+						label={mode === 'login' ? t('login.login') : t('login.register')}
 						onPress={submit}
 						loading={busy}
 						disabled={busy}
@@ -185,7 +187,7 @@ export default function LoginScreen() {
 						<>
 							<View className="flex-row items-center gap-3">
 								<View className="flex-1 h-px bg-border" />
-								<Txt variant="caption">oppure</Txt>
+								<Txt variant="caption">{t('login.or')}</Txt>
 								<View className="flex-1 h-px bg-border" />
 							</View>
 							<Pressable
@@ -195,13 +197,13 @@ export default function LoginScreen() {
 								className={`h-[52px] rounded-full border border-border bg-card flex-row items-center justify-center gap-3 px-6 active:opacity-80 ${busy ? 'opacity-50' : ''}`}
 							>
 								<GoogleMark />
-								<Txt className="font-body-semibold text-[15px]">Continua con Google</Txt>
+								<Txt className="font-body-semibold text-[15px]">{t('login.continueGoogle')}</Txt>
 							</Pressable>
 						</>
 					)}
 					{mode === 'login' && (
 						<Pressable onPress={forgot} accessibilityRole="button" className="min-h-11 items-center justify-center">
-							<Txt className="font-body-medium text-sm text-primary">Password dimenticata?</Txt>
+							<Txt className="font-body-medium text-sm text-primary">{t('login.forgotPassword')}</Txt>
 						</Pressable>
 					)}
 				</View>

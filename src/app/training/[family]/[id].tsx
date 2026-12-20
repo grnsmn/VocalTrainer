@@ -47,11 +47,13 @@ import {
 import type { Exercise } from '@/features/breathing/types';
 import { useProgress } from '@/features/progress/store';
 import { colors } from '@/theme/colors';
+import { translateBreathingText, useI18n } from '@/i18n';
 
 const MIN_BPM = 40;
 const MAX_BPM = 180;
 
 export default function TrainingScreen() {
+	const { t } = useI18n();
 	const { family: familyId, id } = useLocalSearchParams<{
 		family: string;
 		id: string;
@@ -143,7 +145,7 @@ export default function TrainingScreen() {
 	if (!family || !exercise) {
 		return (
 			<SafeAreaView className="flex-1 bg-background p-5">
-				<Header title="Esercizio non trovato" fallback="/breathe" />
+				<Header title={t('training.exerciseNotFound')} fallback="/breathe" />
 			</SafeAreaView>
 		);
 	}
@@ -166,19 +168,19 @@ export default function TrainingScreen() {
 		started && !counting && hint?.parts ? hint.parts[pos.beat] : undefined;
 
 	const orbLabel = untimed
-		? `Passo ${pos.step + 1}`
+		? t('training.step', { step: pos.step + 1 })
 		: counting
 			? String(countIn)
 			: started
-				? phaseLabel[phase]
-				: 'Pronto';
+				? t(phaseLabel[phase])
+				: t('training.ready');
 	const orbSub = untimed
-		? `di ${cycle?.bullets.length ?? 0}`
+		? t('training.stepOf', { total: cycle?.bullets.length ?? 0 })
 		: counting
-			? 'Preparati'
+			? t('training.getReady')
 			: started && bullet
 				? `${pos.beat + 1} / ${bullet.duration}`
-				: 'Tocca qui';
+				: t('training.tapHere');
 	const start = () => {
 		setInfoOpen(false);
 		if (!playing) toggle();
@@ -193,7 +195,7 @@ export default function TrainingScreen() {
 				<View className="px-5 pt-4 flex-row items-center gap-2">
 					<View className="flex-1">
 						<Header
-							eyebrow={`${family.id} · ${index + 1} di ${family.exercises.length}`}
+							eyebrow={`${family.id} · ${t('training.indexOf', { index: index + 1, total: family.exercises.length })}`}
 							title={exercise.name}
 							fallback={`/breathe/${encodeURIComponent(family.id)}`}
 						/>
@@ -228,7 +230,7 @@ export default function TrainingScreen() {
 								color={hold ? colors.peach : colors.primary}
 							/>
 							<Txt className="font-heading text-[22px] leading-[27px] text-center">
-								{bullet?.definition || exercise.description}
+								{translateBreathingText(bullet?.definition || exercise.description || '')}
 							</Txt>
 						</View>
 					)}
@@ -253,7 +255,7 @@ export default function TrainingScreen() {
 							beat={counting ? -1 : pos.beat}
 							size={showPrep ? 190 : 230}
 							onPress={untimed ? undefined : playing ? toggle : start}
-							actionLabel={playing ? 'Pausa.' : 'Avvia.'}
+							actionLabel={playing ? t('training.pauseLabel') : t('training.startLabel')}
 						/>
 					</View>
 
@@ -298,7 +300,7 @@ export default function TrainingScreen() {
 								variant="caption"
 								className="font-body-semibold text-xs"
 							>
-								Poi
+								{t('training.then')}
 							</Txt>
 							<Txt
 								variant="caption"
@@ -306,12 +308,12 @@ export default function TrainingScreen() {
 								numberOfLines={2}
 							>
 								{afterBullet
-									? afterBullet.definition
-									: 'Fine esercizio'}
+									? translateBreathingText(afterBullet.definition)
+									: t('training.endExercise')}
 								{untimed
 									? ''
 									: afterBullet
-										? ` · ${afterBullet.duration} tempi`
+										? ` · ${afterBullet.duration} ${t('training.beats')}`
 										: ''}
 							</Txt>
 						</View>
@@ -323,7 +325,7 @@ export default function TrainingScreen() {
 						<View className="flex-row items-center gap-5">
 							<IconButton
 								icon={Minus}
-								label="Diminuisci BPM"
+								label={t('training.decreaseBpm')}
 								onPress={() =>
 									setBpm(b => Math.max(MIN_BPM, b - 4))
 								}
@@ -338,7 +340,7 @@ export default function TrainingScreen() {
 							</View>
 							<IconButton
 								icon={Plus}
-								label="Aumenta BPM"
+								label={t('training.increaseBpm')}
 								onPress={() =>
 									setBpm(b => Math.min(MAX_BPM, b + 4))
 								}
@@ -347,22 +349,21 @@ export default function TrainingScreen() {
 					)}
 					{!untimed && !metronomeHasSound && (
 						<Txt variant="caption" className="text-xs text-center">
-							Click non disponibili in Expo Go: servono
-							nell&apos;app installata.
+							{t('training.expoGoSound')}
 						</Txt>
 					)}
 					<View className="self-stretch flex-row items-center justify-between">
 						<NavButton
-							label={prev?.name ?? 'Inizio'}
+							label={prev?.name ?? t('common.start')}
 							icon={SkipBack}
-							a11y="Esercizio precedente"
+							a11y={t('training.previousExercise')}
 							disabled={!prev}
 							onPress={() => goTo(-1)}
 						/>
 						<NavButton
-							label="Da capo"
+							label={t('training.restart')}
 							icon={RotateCcw}
-							a11y="Ricomincia l'esercizio da capo"
+							a11y={t('training.restart')}
 							disabled={!started}
 							onPress={() => {
 								setInfoOpen(false);
@@ -381,33 +382,33 @@ export default function TrainingScreen() {
 								className="h-[76px] px-6 rounded-full bg-primary items-center justify-center active:opacity-80"
 							>
 								<Txt className="font-body-semibold text-base text-primary-foreground">
-									{after ? 'Avanti' : 'Fine'}
+									{after ? t('common.forward') : t('common.finish')}
 								</Txt>
 							</Pressable>
 						) : (
 							<IconButton
 								icon={playing ? Pause : Play}
-								label={playing ? 'Pausa' : 'Avvia'}
+								label={playing ? t('common.pause') : t('common.start')}
 								size={76}
 								filled
 								onPress={playing ? toggle : start}
 							/>
 						)}
 						<NavButton
-							label={infoOpen ? 'Chiudi' : 'Come si fa'}
+							label={infoOpen ? t('common.close') : t('training.howToShort')}
 							icon={infoOpen ? X : Info}
 							a11y={
 								infoOpen
-									? 'Chiudi come si esegue'
-									: 'Come si esegue'
+									? t('training.closeHowTo')
+									: t('training.howTo')
 							}
 							disabled={!started}
 							onPress={() => setInfoOpen(o => !o)}
 						/>
 						<NavButton
-							label={next?.name ?? 'Fine'}
+							label={next?.name ?? t('common.finish')}
 							icon={SkipForward}
-							a11y="Esercizio successivo"
+							a11y={t('training.nextExercise')}
 							disabled={!next}
 							onPress={() => goTo(1)}
 						/>
@@ -420,6 +421,7 @@ export default function TrainingScreen() {
 
 /** Before starting: how to do it (ticked in peach) and the cycle at a glance. Tapping the orb starts. */
 function PrepCard({ exercise, bpm, cycleIndex }: { exercise: Exercise; bpm: number; cycleIndex: number }) {
+	const { t } = useI18n();
 	const [ticked, setTicked] = useState<Record<string, boolean>>({});
 	const items = prepItems(exercise.description);
 	const bullets = exercise.cycles[cycleIndex]?.bullets ?? [];
@@ -427,15 +429,15 @@ function PrepCard({ exercise, bpm, cycleIndex }: { exercise: Exercise; bpm: numb
 	const secs = Math.round((countBeats(exercise) * 60) / bpm);
 	const duration =
 		secs >= 60
-			? `${Math.floor(secs / 60)} min${secs % 60 ? ` ${secs % 60} s` : ''}`
-			: `${secs} s`;
+			? t('training.durationMinutes', { minutes: Math.floor(secs / 60), seconds: secs % 60 ? ` ${secs % 60} s` : '' })
+			: t('training.durationSeconds', { seconds: secs });
 	const untimed = isUntimed(exercise);
 
 	return (
 		<View className="bg-card border border-border rounded-[20px] px-4 py-3.5 gap-2.5">
 			<View className="flex-row justify-between items-baseline gap-2">
 				<Txt className="font-heading text-[17px]">
-					Prima di iniziare
+					{t('training.beforeStart')}
 				</Txt>
 				{!untimed && (
 					<Txt variant="caption" className="text-xs">
@@ -489,12 +491,12 @@ function PrepCard({ exercise, bpm, cycleIndex }: { exercise: Exercise; bpm: numb
 							variant="caption"
 							className="font-body-semibold text-xs"
 						>
-							Il ciclo
+							{t('training.cycle')}
 						</Txt>
 						<Txt variant="caption" className="text-xs">
-							{bullets.length} passi · {beats} tempi
+							{bullets.length} {bullets.length === 1 ? t('training.stepLabel') : t('training.stepsLabel')} · {beats} {t('training.beats')}
 							{exercise.cycles.length > 1
-								? ` · ${exercise.cycles.length} cicli`
+								? ` · ${exercise.cycles.length} ${exercise.cycles.length === 1 ? t('training.cycleLabel') : t('training.cyclesLabel')}`
 								: ''}
 						</Txt>
 					</View>
@@ -526,7 +528,7 @@ function PrepCard({ exercise, bpm, cycleIndex }: { exercise: Exercise; bpm: numb
 									}}
 								/>
 								<Txt variant="caption" className="text-[11px]">
-									{phaseLabel[p]}
+									{t(phaseLabel[p])}
 								</Txt>
 							</View>
 						))}

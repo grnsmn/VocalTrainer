@@ -94,6 +94,10 @@ Rules:
 - Validate remote data at API boundaries. Do not rely on `Object.values(value)` without checking minimum schema constraints if the schema changes.
 - Keep pure domain logic (`engine.ts`) separate from network calls (`api.ts`) and UI code.
 - Never expose credentials or private configuration in source code. Public Expo variables start with `EXPO_PUBLIC_`.
+- Keep user-facing text in `src/i18n/translations.ts`; do not add hard-coded labels, errors, accessibility text, or UI messages.
+- Use `useI18n()` in React components and `i18n.t(...)` outside React components for localized strings.
+- Preserve persisted language state in the UI Zustand store and use `expo-localization` only to choose the initial device locale.
+- Remote Firebase/Storage content belongs to the data layer; add domain-specific translation helpers rather than hard-coded language branches in components.
 
 ## TypeScript conventions
 

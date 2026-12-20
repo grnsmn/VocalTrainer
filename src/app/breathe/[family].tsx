@@ -12,8 +12,10 @@ import { useFamily } from '@/features/breathing/api';
 import { countBeats, countSteps, isUntimed } from '@/features/breathing/engine';
 import { useProgress } from '@/features/progress/store';
 import { colors } from '@/theme/colors';
+import { useI18n } from '@/i18n';
 
 export default function ExerciseListScreen() {
+	const { t } = useI18n();
 	const { family: familyId } = useLocalSearchParams<{ family: string }>();
 	const { family, loading } = useFamily(familyId);
 	const completed = useProgress(s => s.completed);
@@ -22,7 +24,7 @@ export default function ExerciseListScreen() {
 	if (!family) {
 		return (
 			<Screen>
-				<Header title="Categoria non trovata" fallback="/breathe" />
+				<Header title={t('breathe.categoryNotFound')} fallback="/breathe" />
 			</Screen>
 		);
 	}
@@ -34,21 +36,21 @@ export default function ExerciseListScreen() {
 
 	return (
 		<Screen>
-			<Header eyebrow="Respirazione" title={family.id} fallback="/breathe" />
+			<Header eyebrow={t('breathe.breathing')} title={family.id} fallback="/breathe" />
 			<View className="gap-2">
-				<Txt variant="caption">{done} di {family.exercises.length} completati</Txt>
+				<Txt variant="caption">{t('breathe.completedCount', { done, total: family.exercises.length })}</Txt>
 				<ProgressSegments total={family.exercises.length} current={done} />
 			</View>
-			{next && <PrimaryButton label="Allena in sequenza" icon={Play} onPress={() => open(next.id)} />}
+			{next && <PrimaryButton label={t('breathe.trainInSequence')} icon={Play} onPress={() => open(next.id)} />}
 			<View className="gap-2">
 				{family.exercises.map(e => {
 					const isDone = completed.includes(e.id);
 					const isNext = e.id === next?.id && !isDone;
 					const meta = isUntimed(e)
-						? 'Senza metronomo'
+						? t('breathe.untimed')
 						: e.cycles.length > 1
-							? `${e.cycles.length} cicli · ${countBeats(e)} tempi`
-							: `${countSteps(e)} passi · ${countBeats(e)} tempi`;
+							? t('breathe.cyclesBeats', { cycles: e.cycles.length, beats: countBeats(e) })
+							: t('breathe.stepsBeats', { steps: countSteps(e), beats: countBeats(e) });
 					return (
 						<ListRow
 							key={e.id}

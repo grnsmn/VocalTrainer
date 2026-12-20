@@ -48,7 +48,13 @@
         }
       ],
       "react-native-audio-api",
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": ["it", "en"]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false,

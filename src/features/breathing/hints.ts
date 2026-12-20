@@ -1,4 +1,5 @@
 import { colors } from '@/theme/colors';
+import { i18n } from '@/i18n';
 
 import type { Phase } from './engine';
 
@@ -22,21 +23,21 @@ export function stepHint(definition: string, beats: number): StepHint | null {
 
 	if (/addom\w*\(2\)poitorace\(2\)/.test(tight)) {
 		return t.startsWith('inspir')
-			? { text: 'Tempi 1–2: riempi la pancia. Tempi 3–4: allarga il petto, spalle ferme.', parts: half('Pancia', 'Petto') }
-			: { text: 'Tempi 1–2: svuota la pancia. Tempi 3–4: svuota il petto.', parts: half('Pancia', 'Petto') };
+			? { text: i18n.t('training.hintBelly'), parts: half(i18n.t('training.phasePartBelly'), i18n.t('training.phasePartChest')) }
+			: { text: i18n.t('training.hintBellyOut'), parts: half(i18n.t('training.phasePartBelly'), i18n.t('training.phasePartChest')) };
 	}
 	if (t.includes("'s'") || /\bcon s\b/.test(t) || t.includes('s forte')) {
-		return { text: "Denti vicini, lingua dietro i denti: soffia una S forte e uniforme fino all'ultimo tempo. La pancia rientra piano, la gola resta morbida." };
+		return { text: i18n.t('training.hintS') };
 	}
 	// Generic hints only for plain steps: richer step texts already say how
-	if (t === 'apnea') return { text: "Trattieni l'aria senza chiudere la gola: spalle e collo morbidi." };
-	if (t.includes('contraendo addome')) return { text: "Spingi fuori l'aria portando l'ombelico verso la schiena." };
-	if (t.includes('rilassando addome')) return { text: "Lascia andare la pancia: l'aria entra da sola, senza sforzo." };
-	if (t.includes('alzando')) return { text: "Braccia su di lato mentre inspiri: arrivano in alto sull'ultimo tempo." };
-	if (t.includes('abbassando')) return { text: "Braccia giù lentamente, a tempo con l'aria che esce." };
-	if (t.includes('braccia in alto')) return { text: 'Braccia in alto, spalle lontane dalle orecchie.' };
-	if (/^inspira(re)?( lentamente)?$/.test(t)) return { text: 'Dal naso, lento, senza alzare le spalle.' };
-	if (/^espira(re)?$/.test(t)) return { text: 'Dalla bocca, lenta e continua, fino in fondo.' };
+	if (t === 'apnea') return { text: i18n.t('training.hintHold') };
+	if (t.includes('contraendo addome')) return { text: i18n.t('training.hintContract') };
+	if (t.includes('rilassando addome')) return { text: i18n.t('training.hintRelax') };
+	if (t.includes('alzando')) return { text: i18n.t('training.hintRaise') };
+	if (t.includes('abbassando')) return { text: i18n.t('training.hintLower') };
+	if (t.includes('braccia in alto')) return { text: i18n.t('training.hintArmsUp') };
+	if (/^inspira(re)?( lentamente)?$/.test(t)) return { text: i18n.t('training.hintInhale') };
+	if (/^espira(re)?$/.test(t)) return { text: i18n.t('training.hintExhale') };
 	return null;
 }
 

@@ -14,6 +14,7 @@ import { useEffect } from 'react';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { startAuthListener, useAuth } from '@/features/auth/store';
+import { useI18n } from '@/i18n';
 import { colors } from '@/theme/colors';
 
 SplashScreen.preventAutoHideAsync();
@@ -31,6 +32,7 @@ const theme = {
 };
 
 export default function RootLayout() {
+	useI18n();
 	const [fontsLoaded] = useFonts({
 		Inter_400Regular,
 		Inter_500Medium,

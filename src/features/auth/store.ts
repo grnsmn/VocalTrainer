@@ -8,6 +8,7 @@ import {
 import { create } from 'zustand';
 
 import { auth } from '@/lib/firebase';
+import { i18n } from '@/i18n';
 
 export type SessionUser = { uid: string; email: string | null };
 
@@ -52,28 +53,28 @@ export function authErrorMessage(error: unknown): string {
 	const code = (error as { code?: string })?.code ?? '';
 	switch (code) {
 		case 'auth/invalid-email':
-			return "L'indirizzo email non è valido.";
+			return i18n.t('authErrors.invalidEmail');
 		case 'auth/invalid-credential':
 		case 'auth/wrong-password':
 		case 'auth/user-not-found':
-			return 'Email o password non corrette.';
+			return i18n.t('authErrors.invalidCredentials');
 		case 'auth/email-already-in-use':
-			return 'Esiste già un account con questa email.';
+			return i18n.t('authErrors.emailInUse');
 		case 'auth/weak-password':
-			return 'La password deve avere almeno 6 caratteri.';
+			return i18n.t('authErrors.weakPassword');
 		case 'auth/too-many-requests':
-			return 'Troppi tentativi. Riprova tra qualche minuto.';
+			return i18n.t('authErrors.tooManyRequests');
 		case 'auth/network-request-failed':
-			return 'Connessione assente. Controlla la rete e riprova.';
+			return i18n.t('authErrors.network');
 		case 'auth/popup-blocked':
-			return 'Il browser ha bloccato la finestra di Google. Consenti i popup e riprova.';
+			return i18n.t('authErrors.popupBlocked');
 		case 'auth/account-exists-with-different-credential':
-			return 'Questa email è già registrata con la password: accedi con email e password.';
+			return i18n.t('authErrors.accountExists');
 		case 'auth/unauthorized-domain':
-			return 'Accesso con Google non abilitato su questo indirizzo.';
+			return i18n.t('authErrors.unauthorizedDomain');
 		case 'auth/operation-not-allowed':
-			return "L'accesso con Google non è attivo per questa app.";
+			return i18n.t('authErrors.notAllowed');
 		default:
-			return 'Qualcosa non ha funzionato. Riprova.';
+			return i18n.t('authErrors.generic');
 	}
 }

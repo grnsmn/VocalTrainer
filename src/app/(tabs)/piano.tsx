@@ -4,18 +4,20 @@ import { View } from 'react-native';
 import { Screen } from '@/components/Screen';
 import { IconCircle } from '@/components/Tile';
 import { Txt } from '@/components/Txt';
+import { useI18n } from '@/i18n';
 
 // TODO: piano comes in step F4.7 of docs/piano-rifondazione.md, after checking
 // whether react-native-piano-keyboard works with SDK 58.
 export default function PianoScreen() {
+	const { t } = useI18n();
 	return (
 		<Screen>
-			<Txt variant="title">Piano</Txt>
+			<Txt variant="title">{t('nav.piano')}</Txt>
 			<View className="flex-1 items-center justify-center gap-3 py-16">
 				<IconCircle icon={KeyboardMusic} size={64} />
-				<Txt variant="heading">Il piano arriva a breve</Txt>
+				<Txt variant="heading">{t('piano.comingSoon')}</Txt>
 				<Txt variant="caption" className="text-center max-w-[300px]">
-					In questa versione di prova ci sono respirazione e vocalizzi. La tastiera Do2–Do5 è il prossimo passo.
+					{t('piano.preview')}
 				</Txt>
 			</View>
 		</Screen>

@@ -9,6 +9,7 @@ import { useFamily } from '@/features/breathing/api';
 import { countSteps } from '@/features/breathing/engine';
 import { streak, useProgress } from '@/features/progress/store';
 import { colors } from '@/theme/colors';
+import { useI18n } from '@/i18n';
 
 function Stat({ value, label }: { value: string; label: string }) {
 	return (
@@ -20,6 +21,7 @@ function Stat({ value, label }: { value: string; label: string }) {
 }
 
 export default function CompletedScreen() {
+	const { t } = useI18n();
 	const { family: familyId, id } = useLocalSearchParams<{ family: string; id: string }>();
 	const { family } = useFamily(familyId);
 	const days = useProgress(s => s.days);
@@ -35,7 +37,7 @@ export default function CompletedScreen() {
 		<SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-background">
 			<View className="flex-1 w-full max-w-[520px] self-center px-5 pt-4 pb-6">
 				<View className="items-end">
-					<IconButton icon={X} label="Chiudi" onPress={() => router.replace(listPath)} />
+					<IconButton icon={X} label={t('common.close')} onPress={() => router.replace(listPath)} />
 				</View>
 				<View className="flex-1 items-center justify-center">
 					<View className="w-[220px] h-[220px] rounded-full border border-border items-center justify-center">
@@ -47,15 +49,15 @@ export default function CompletedScreen() {
 					</View>
 				</View>
 				<View className="items-center gap-2">
-					<Txt className="font-heading text-[32px] leading-9 text-center">Sessione completata</Txt>
+					<Txt className="font-heading text-[32px] leading-9 text-center">{t('completed.title')}</Txt>
 					<Txt variant="caption" className="text-base text-center">
-						{exercise ? `${exercise.name} · ${family?.id}` : 'Ottimo lavoro.'}
+						{exercise ? `${exercise.name} · ${family?.id}` : t('completed.greatWork')}
 					</Txt>
 				</View>
 				<View className="flex-row gap-2.5 mt-6">
-					<Stat value={String(exercise ? countSteps(exercise) : '–')} label="Passi" />
-					<Stat value={String(exercise?.cycles.length ?? '–')} label="Cicli" />
-					<Stat value={String(streak(days))} label="Giorni di fila" />
+					<Stat value={String(exercise ? countSteps(exercise) : '–')} label={t('completed.steps')} />
+					<Stat value={String(exercise?.cycles.length ?? '–')} label={t('completed.cycles')} />
+					<Stat value={String(streak(days))} label={t('completed.daysStreak')} />
 				</View>
 				<View className="gap-3 mt-6">
 					{next ? (
@@ -65,7 +67,7 @@ export default function CompletedScreen() {
 							className="min-h-16 rounded-full bg-primary flex-row items-center px-6 active:opacity-90"
 						>
 							<View className="flex-1">
-								<Txt variant="eyebrow" className="text-primary-foreground">Prossimo</Txt>
+								<Txt variant="eyebrow" className="text-primary-foreground">{t('common.next')}</Txt>
 								<Txt className="font-heading text-lg text-primary-foreground">{next.name}</Txt>
 							</View>
 							<ArrowRight size={24} color={colors.onPrimary} />
@@ -76,10 +78,10 @@ export default function CompletedScreen() {
 							onPress={() => router.replace(listPath)}
 							className="h-[54px] rounded-full bg-primary items-center justify-center active:opacity-90"
 						>
-							<Txt className="font-body-semibold text-base text-primary-foreground">Categoria completata</Txt>
+							<Txt className="font-body-semibold text-base text-primary-foreground">{t('completed.categoryCompleted')}</Txt>
 						</Pressable>
 					)}
-					{exercise && <SecondaryButton label="Ripeti questo esercizio" onPress={() => open(exercise.id)} />}
+					{exercise && <SecondaryButton label={t('completed.repeat')} onPress={() => open(exercise.id)} />}
 				</View>
 			</View>
 		</SafeAreaView>
