@@ -6,7 +6,8 @@ import { Header } from '@/components/Header';
 import { Screen } from '@/components/Screen';
 import { Txt } from '@/components/Txt';
 import { logout, useAuth } from '@/features/auth/store';
-import { useUi, type Language } from '@/features/ui/store';
+import { useNoteNaming } from '@/features/piano/labels';
+import { useUi, type Language, type NoteNaming } from '@/features/ui/store';
 import { changeAppLanguage, useI18n } from '@/i18n';
 import { colors } from '@/theme/colors';
 
@@ -32,6 +33,12 @@ export default function ProfileScreen() {
 		{ value: 'it', label: t('profile.italian') },
 		{ value: 'en', label: t('profile.english') },
 	];
+	const noteNaming = useNoteNaming();
+	const setNoteNaming = useUi(s => s.setNoteNaming);
+	const noteNamingOptions: { value: NoteNaming; label: string }[] = [
+		{ value: 'italian', label: t('profile.noteNamingItalian') },
+		{ value: 'international', label: t('profile.noteNamingInternational') },
+	];
 	return (
 		<Screen edges={['top', 'bottom']}>
 			<Header title={t('profile.title')} />
@@ -53,22 +60,11 @@ export default function ProfileScreen() {
 			</View>
 			<View>
 				<Txt variant="eyebrow" className="text-muted-foreground mb-2 ml-1">{t('profile.language')}</Txt>
-				<View className="flex-row gap-2">
-					{languageOptions.map(option => {
-						const selected = selectedLanguage === option.value;
-						return (
-							<Pressable
-								key={option.value}
-								onPress={() => changeAppLanguage(option.value)}
-								accessibilityRole="radio"
-								accessibilityState={{ selected }}
-								className={`flex-1 h-12 rounded-2xl border items-center justify-center ${selected ? 'bg-primary border-primary' : 'bg-card border-border'}`}
-							>
-								<Txt className={`font-body-semibold text-sm ${selected ? 'text-primary-foreground' : ''}`}>{option.label}</Txt>
-							</Pressable>
-						);
-					})}
-				</View>
+				<OptionGroup options={languageOptions} selected={selectedLanguage} onSelect={changeAppLanguage} />
+			</View>
+			<View>
+				<Txt variant="eyebrow" className="text-muted-foreground mb-2 ml-1">{t('profile.noteNaming')}</Txt>
+				<OptionGroup options={noteNamingOptions} selected={noteNaming} onSelect={setNoteNaming} />
 			</View>
 			<View className="flex-1" />
 			<Pressable
@@ -82,6 +78,43 @@ export default function ProfileScreen() {
 			<Txt variant="caption" className="text-xs text-center">
 				Vocal Trainer · {t('common.version')} {Constants.expoConfig?.version}
 			</Txt>
+			<Txt variant="caption" className="text-xs text-center -mt-3">
+				{t('profile.pianoCredit')}
+			</Txt>
 		</Screen>
+	);
+}
+
+/** Side-by-side choice between a few options, one selected. */
+function OptionGroup<T extends string>({
+	options,
+	selected,
+	onSelect,
+}: {
+	options: { value: T; label: string }[];
+	selected: T;
+	onSelect: (value: T) => void;
+}) {
+	return (
+		<View className="flex-row gap-2">
+			{options.map(option => {
+				const isSelected = selected === option.value;
+				return (
+					<Pressable
+						key={option.value}
+						onPress={() => onSelect(option.value)}
+						accessibilityRole="radio"
+						accessibilityState={{ selected: isSelected }}
+						className={`flex-1 min-h-12 px-2 rounded-2xl border items-center justify-center ${isSelected ? 'bg-primary border-primary' : 'bg-card border-border'}`}
+					>
+						<Txt
+							className={`font-body-semibold text-sm text-center ${isSelected ? 'text-primary-foreground' : ''}`}
+						>
+							{option.label}
+						</Txt>
+					</Pressable>
+				);
+			})}
+		</View>
 	);
 }

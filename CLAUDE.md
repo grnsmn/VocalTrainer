@@ -27,6 +27,7 @@ npm run android
 npm run web
 npm run lint
 npm run typecheck
+npm test
 npx expo-doctor
 ```
 
@@ -110,8 +111,8 @@ Rules:
 
 ## Testing and validation
 
-- The repository does not currently contain automated tests. Add tests only when a change introduces or fixes observable behavior.
-- Place tests near the module or in an existing `__tests__` structure.
+- Tests run with `npm test` (Node's test runner through `tsx`) and cover pure modules only: they must not import React Native. Add tests when a change introduces or fixes observable behavior.
+- Place tests in a `__tests__` folder next to the module, named `*.test.ts`.
 - Cover domain logic edge cases: zero duration, hold phases, cycle completion, out-of-range positions, and missing remote data.
 - Tests must not depend on real Firebase, credentials, or remote assets unless they use explicit mocks or fakes.
 - The minimum validation before completion is:
