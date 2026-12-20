@@ -42,6 +42,12 @@ export const resetPassword = (email: string) => sendPasswordResetEmail(auth, ema
 
 export const logout = () => signOut(auth);
 
+/** true quando l'utente ha chiuso lui la finestra di Google: niente errore da mostrare. */
+export function isAuthCancel(error: unknown): boolean {
+	const code = (error as { code?: string })?.code ?? '';
+	return code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request';
+}
+
 /** Messaggi leggibili al posto dei codici di errore di Firebase. */
 export function authErrorMessage(error: unknown): string {
 	const code = (error as { code?: string })?.code ?? '';
@@ -60,6 +66,14 @@ export function authErrorMessage(error: unknown): string {
 			return 'Troppi tentativi. Riprova tra qualche minuto.';
 		case 'auth/network-request-failed':
 			return 'Connessione assente. Controlla la rete e riprova.';
+		case 'auth/popup-blocked':
+			return 'Il browser ha bloccato la finestra di Google. Consenti i popup e riprova.';
+		case 'auth/account-exists-with-different-credential':
+			return 'Questa email è già registrata con la password: accedi con email e password.';
+		case 'auth/unauthorized-domain':
+			return 'Accesso con Google non abilitato su questo indirizzo.';
+		case 'auth/operation-not-allowed':
+			return "L'accesso con Google non è attivo per questa app.";
 		default:
 			return 'Qualcosa non ha funzionato. Riprova.';
 	}

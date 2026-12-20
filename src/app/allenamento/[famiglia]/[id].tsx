@@ -48,10 +48,17 @@ export default function TrainingScreen() {
 	const click2 = useAudioPlayer(require('@/assets/sounds/click2-v2.mp3'));
 	const { markCompleted, setLast } = useProgress();
 
-	// Ricomincia da capo quando cambia esercizio.
-	useEffect(() => {
+	// Ricomincia da capo quando cambia esercizio (aggiornato durante il render,
+	// come suggerisce React, invece che in un effetto).
+	const [shownId, setShownId] = useState(exercise?.id);
+	if (exercise?.id !== shownId) {
+		setShownId(exercise?.id);
 		setPos(START);
 		setPlaying(false);
+	}
+
+	// Ricorda l'ultimo esercizio aperto per "Continua" nella home.
+	useEffect(() => {
 		if (exercise && family) {
 			setLast({
 				kind: 'breathing',

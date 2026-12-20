@@ -29,3 +29,6 @@ google-services-key.json
 
 # Generato da Expo
 expo-env.d.ts
+
+# Local Netlify folder
+.netlify

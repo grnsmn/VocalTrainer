@@ -49,7 +49,7 @@ export default function ProfileScreen() {
 				className="h-[52px] rounded-full border border-primary flex-row items-center justify-center gap-2 active:opacity-80"
 			>
 				<LogOut size={20} color={colors.primary} />
-				<Txt className="font-body-semibold text-[15px] text-primary">Esci dall'account</Txt>
+				<Txt className="font-body-semibold text-[15px] text-primary">{"Esci dall'account"}</Txt>
 			</Pressable>
 			<Txt variant="caption" className="text-xs text-center">
 				Vocal Trainer · versione {Constants.expoConfig?.version}

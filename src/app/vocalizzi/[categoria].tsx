@@ -17,7 +17,10 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
 
 export default function TracksScreen() {
 	const { categoria } = useLocalSearchParams<{ categoria: string }>();
-	const [tracks, setTracks] = useState<Track[] | null>(null);
+	// Le tracce ricordano la categoria a cui appartengono: cambiando categoria
+	// si torna al caricamento senza azzerare lo stato dentro l'effetto.
+	const [loaded, setLoaded] = useState<{ cat: string; tracks: Track[] } | null>(null);
+	const tracks = loaded?.cat === categoria ? loaded.tracks : null;
 	const [error, setError] = useState<string | null>(null);
 	const [selected, setSelected] = useState<string | null>(null);
 	const [loadingUrl, setLoadingUrl] = useState(false);
@@ -27,9 +30,9 @@ export default function TracksScreen() {
 
 	useEffect(() => {
 		let alive = true;
-		setTracks(null);
-		listTracks(categoria ?? '')
-			.then(t => alive && setTracks(t))
+		const cat = categoria ?? '';
+		listTracks(cat)
+			.then(t => alive && setLoaded({ cat, tracks: t }))
 			.catch(() => alive && setError('Non riesco a caricare le tracce. Controlla la connessione.'));
 		return () => {
 			alive = false;
