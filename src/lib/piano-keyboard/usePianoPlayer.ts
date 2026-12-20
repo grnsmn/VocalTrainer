@@ -3,6 +3,7 @@ import type { AudioContext } from 'react-native-audio-api';
 
 import { noteToMidi } from './notes';
 import { createPianoSynth, type PianoSynth, type Voice } from './synth';
+import { ensureWebAudioListener } from './webAudioCompat';
 
 // The audio library has native code and is missing in Expo Go, where importing
 // it throws: load it only if present. Without it the keyboard still works, silent.
@@ -68,10 +69,15 @@ export function usePianoPlayer({ context }: PianoPlayerOptions = {}) {
 	// The context is created on the first note: browsers only allow audio after a gesture.
 	const audio = useCallback(() => {
 		if (!audioApi && !context) return null;
+		ensureWebAudioListener();
 		const ctx =
 			context ?? (ownCtx.current ??= new audioApi!.AudioContext());
 		if (synthRef.current?.ctx !== ctx)
 			synthRef.current = { ctx, synth: createPianoSynth(ctx) };
+		// Firefox keeps a context suspended when it was created outside a gesture it
+		// accepts (e.g. on pointer down): resume it on every note the user plays.
+		// It must run synchronously inside the gesture.
+		if (ctx.state === 'suspended') void ctx.resume();
 		return synthRef.current;
 	}, [context]);
 

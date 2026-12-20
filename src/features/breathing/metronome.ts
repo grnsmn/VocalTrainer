@@ -2,6 +2,8 @@ import { Asset } from 'expo-asset';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AudioBuffer, AudioBufferSourceNode, AudioContext } from 'react-native-audio-api';
 
+import { ensureWebAudioListener } from '@/lib/piano-keyboard';
+
 import { currentBullet, nextBeat, type Position, START } from './engine';
 import type { Exercise } from './types';
 
@@ -93,7 +95,10 @@ export function useMetronome({
 	useEffect(() => {
 		let ctx: AudioContext | null = null;
 		try {
-			if (audioApi) ctx = new audioApi.AudioContext();
+			if (audioApi) {
+				ensureWebAudioListener();
+				ctx = new audioApi.AudioContext();
+			}
 		} catch {
 			ctx = null;
 		}
