@@ -193,7 +193,13 @@ export function usePianoPlayer({ context }: PianoPlayerOptions = {}) {
 	useEffect(
 		() => () => {
 			clearTimer();
-			void ownCtx.current?.close();
+			// Forget the context, so a remount (e.g. React Strict Mode) makes a new one
+			// instead of playing into a closed context; closing twice would throw.
+			const ctx = ownCtx.current;
+			ownCtx.current = null;
+			synthRef.current = null;
+			held.current.clear();
+			if (ctx && ctx.state !== 'closed') ctx.close().catch(() => {});
 		},
 		[],
 	);
