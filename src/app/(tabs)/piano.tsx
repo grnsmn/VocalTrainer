@@ -35,6 +35,7 @@ import {
 import { useUi } from '@/features/ui/store';
 import { useI18n } from '@/i18n';
 import { PianoKeyboard, usePianoPlayer } from 'react-native-piano-keyboard';
+import { GRAND_PIANO } from 'react-native-piano-keyboard/grand-piano';
 import { colors } from '@/theme/colors';
 
 const DEFAULT_BPM = 80;
@@ -68,7 +69,7 @@ export default function PianoScreen() {
 	const [scaleType, setScaleType] = useState<ScaleTypeId>('majorPentatonic');
 	const [octave, setOctave] = useState<StartOctave>(3);
 	const [bpm, setBpm] = useState(DEFAULT_BPM);
-	const player = usePianoPlayer();
+	const player = usePianoPlayer({ samples: GRAND_PIANO });
 	const naming = useNoteNaming();
 	const introCollapsed = useUi(st => st.pianoIntroCollapsed);
 	const setIntroCollapsed = useUi(st => st.setPianoIntroCollapsed);

@@ -78,6 +78,9 @@ export default function ProfileScreen() {
 			<Txt variant="caption" className="text-xs text-center">
 				Vocal Trainer · {t('common.version')} {Constants.expoConfig?.version}
 			</Txt>
+			<Txt variant="caption" className="text-xs text-center -mt-3">
+				{t('profile.pianoCredit')}
+			</Txt>
 		</Screen>
 	);
 }

@@ -148,6 +148,7 @@ export const it = {
 		italian: 'Italiano',
 		english: 'English',
 		logout: 'Esci dall’account',
+		pianoCredit: 'Pianoforte: Salamander Grand Piano di Alexander Holm, CC BY 3.0',
 	},
 	login: {
 		emailRequired: 'Inserisci email e password.',
@@ -336,6 +337,7 @@ export const en = {
 		italian: 'Italiano',
 		english: 'English',
 		logout: 'Log out',
+		pianoCredit: 'Piano: Salamander Grand Piano by Alexander Holm, CC BY 3.0',
 	},
 	login: {
 		emailRequired: 'Enter your email and password.',
