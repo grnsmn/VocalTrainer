@@ -13,7 +13,7 @@ import type { ScoreSheetProps } from './ScoreSheet';
 import { Txt } from './Txt';
 
 const ZOOM = 1.2;
-/** On phones: two measures fit on a line */
+/** Fits two measures on a phone's line */
 const NARROW_ZOOM = 0.8;
 const NARROW_BELOW = 500;
 const MIN_HEIGHT = 100;
@@ -23,7 +23,7 @@ type Status = 'loading' | 'ready' | 'error';
 const isDrawn = (note: GraphicalNote): note is VexFlowGraphicalNote =>
 	'getSVGGElement' in note;
 
-/** The drawn notes in reading order. Every render draws new elements. */
+/** In reading order. Every render draws new elements. */
 function noteElements(osmd: OpenSheetMusicDisplay): SVGGElement[] {
 	return osmd.GraphicSheet.MeasureList.flat()
 		.flatMap(measure => measure.staffEntries)
@@ -40,7 +40,6 @@ function paint(element: SVGGElement | undefined, color: string) {
 	});
 }
 
-/** Draws a MusicXML score and highlights the note being played. */
 export function ScoreSheet({
 	musicXml,
 	activeIndex,
@@ -56,7 +55,7 @@ export function ScoreSheet({
 		let osmd: OpenSheetMusicDisplay | undefined;
 
 		async function draw() {
-			// Loaded on demand: the library is large and only this screen needs it
+			// On demand: the library is large
 			const library = await import('opensheetmusicdisplay');
 			if (!current || !container.current) return;
 			const display = new library.OpenSheetMusicDisplay(container.current, {
@@ -65,7 +64,7 @@ export function ScoreSheet({
 				drawMeasureNumbers: false,
 				autoBeam: true,
 				defaultColorMusic: colors.foreground,
-				// It also draws by itself, when the container changes width
+				// It also redraws by itself on resize
 				onRender: () => setNotes(noteElements(display)),
 			});
 			osmd = display;
@@ -78,7 +77,7 @@ export function ScoreSheet({
 		}
 
 		draw().catch((error: unknown) => {
-			// Leaving the screen aborts a load in progress: not an error
+			// Aborted by leaving the screen: not an error
 			if (!current) return;
 			console.error('Could not draw the score', error);
 			setStatus('error');

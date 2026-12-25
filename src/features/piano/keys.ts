@@ -1,4 +1,4 @@
-/** Keyboard range shown and played: the male guide tracks' range. */
+/** The male guide tracks' range. */
 export const RANGE = { start: 'C2', end: 'C5' } as const;
 
 export const KEYS = [

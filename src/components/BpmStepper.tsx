@@ -7,7 +7,6 @@ import { useI18n } from '@/i18n';
 import { IconButton } from './Buttons';
 import { Txt } from './Txt';
 
-/** Tempo with − and + buttons, for what the piano plays. */
 export function BpmStepper({
 	bpm,
 	onChange,

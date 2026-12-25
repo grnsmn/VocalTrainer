@@ -17,7 +17,6 @@ const KEYBOARD_COLORS = {
 	activeLabel: colors.onPrimary,
 };
 
-/** The app's piano keyboard, at the bottom of a Screen: lights the notes being played. */
 export function GuidedKeyboard({
 	activeNotes,
 	onPressKey,
@@ -31,7 +30,7 @@ export function GuidedKeyboard({
 }) {
 	const { t } = useI18n();
 	const naming = useNoteNaming();
-	// Screens underneath stay mounted: only the one in view listens to the computer keys
+	// Screens underneath stay mounted and would play too
 	const focused = useIsFocused();
 	return (
 		<View className="-mx-5 overflow-hidden rounded-t-3xl">

@@ -11,7 +11,7 @@ const MAJOR_SCALE = ['1P', '2M', '3M', '4P', '5P', '6M', '7M'];
 const signatureOf = (tonic: string, signature: number): number =>
 	TonalKey.majorKey(tonic).alteration + signature;
 
-/** The name with fewer accidentals to read: D# major is written as Eb major. */
+/** The name with fewer accidentals: D# major is written as Eb major. */
 function readableTonic(key: Key, signature: number): string {
 	const flat = Note.enharmonic(key);
 	return Math.abs(signatureOf(flat, signature)) <
@@ -43,7 +43,6 @@ function intervalPitches(tonic: string, interval: string): string[] {
 	];
 }
 
-/** The pattern's pitches, starting from a tonic with its octave ("Eb3"). */
 function pitchesOf(pattern: Pattern, tonic: string): string[] {
 	switch (pattern.kind) {
 		case 'chromatic':
@@ -59,7 +58,7 @@ function pitchesOf(pattern: Pattern, tonic: string): string[] {
 	}
 }
 
-/** Quarter notes, with the last one held to the end of its measure. */
+/** Quarter notes, the last one held to the end of its measure. */
 function toQuarters(pitches: readonly string[]): ScoreNote[] {
 	const last = pitches.length - 1;
 	const left = BEATS_PER_MEASURE - (last % BEATS_PER_MEASURE);
@@ -67,7 +66,6 @@ function toQuarters(pitches: readonly string[]): ScoreNote[] {
 	return pitches.map((pitch, i) => [pitch, i === last ? lastBeats : 1]);
 }
 
-/** A type's pattern in a key, as a score to play and read. */
 export function patternScore(
 	type: ExerciseType,
 	key: Key,
@@ -78,7 +76,6 @@ export function patternScore(
 	const tonic = `${chromatic ? key : readableTonic(key, signature)}${octave}`;
 	return {
 		octave,
-		// Every note of the chromatic scale carries its own accidental
 		fifths: chromatic ? 0 : signatureOf(Note.pitchClass(tonic), signature),
 		chord: chord.map(step => Note.transpose(tonic, step)),
 		beatsPerMeasure: BEATS_PER_MEASURE,

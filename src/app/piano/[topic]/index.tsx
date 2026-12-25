@@ -4,9 +4,7 @@ import { View } from 'react-native';
 import { Header } from '@/components/Header';
 import { Screen } from '@/components/Screen';
 import { ListRow } from '@/components/Tile';
-import { type CatalogType, isTopicId, typesOf } from '@/features/piano/catalog';
-import { exercisesOf } from '@/features/piano/exercises';
-import { ALL_MELODIES } from '@/features/piano/personalMelodies';
+import { isTopicId, typesOf } from '@/features/piano/catalog';
 import { useI18n } from '@/i18n';
 
 export default function TopicScreen() {
@@ -21,13 +19,6 @@ export default function TopicScreen() {
 		);
 	}
 
-	const contents = (type: CatalogType) => {
-		const melodies = exercisesOf(type, ALL_MELODIES).length - 1;
-		if (melodies === 0) return t('piano.pattern');
-		if (melodies === 1) return t('piano.patternAndMelody');
-		return t('piano.patternAndMelodies', { count: melodies });
-	};
-
 	return (
 		<Screen edges={['top', 'bottom']}>
 			<Header
@@ -40,7 +31,6 @@ export default function TopicScreen() {
 					<ListRow
 						key={type.id}
 						title={t(`piano.types.${type.id}`)}
-						subtitle={contents(type)}
 						onPress={() =>
 							router.push({
 								pathname: '/piano/[topic]/[type]',

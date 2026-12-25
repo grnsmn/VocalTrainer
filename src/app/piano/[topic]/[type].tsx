@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { ChevronLeft, ChevronRight, Play, Square } from 'lucide-react-native';
+import { Play, Square } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
@@ -15,16 +15,10 @@ import { ScoreSheet } from '@/components/ScoreSheet';
 import { Screen } from '@/components/Screen';
 import { Txt } from '@/components/Txt';
 import { type CatalogType, findType } from '@/features/piano/catalog';
-import {
-	type Exercise,
-	exerciseScore,
-	exercisesOf,
-	fittingOctaves,
-	nearestOctave,
-} from '@/features/piano/exercises';
 import { noteLabel, useNoteNaming } from '@/features/piano/labels';
 import { scoreToMusicXml } from '@/features/piano/musicxml';
-import { ALL_MELODIES } from '@/features/piano/personalMelodies';
+import { fittingOctaves, nearestOctave } from '@/features/piano/octaves';
+import { patternScore } from '@/features/piano/patterns';
 import { usePiano } from '@/features/piano/store';
 import { countInBeats } from '@/features/piano/timing';
 import { useScorePlayer } from '@/features/piano/useScorePlayer';
@@ -32,11 +26,7 @@ import { useI18n } from '@/i18n';
 
 export default function ExerciseScreen() {
 	const { t } = useI18n();
-	const params = useLocalSearchParams<{
-		topic: string;
-		type: string;
-		exercise?: string;
-	}>();
+	const params = useLocalSearchParams<{ topic: string; type: string }>();
 	const type = findType(params.type);
 
 	if (!type || type.topic !== params.topic) {
@@ -46,50 +36,34 @@ export default function ExerciseScreen() {
 			</Screen>
 		);
 	}
-	return <ExercisePlayer key={type.id} type={type} startAt={params.exercise} />;
+	return <ExercisePlayer key={type.id} type={type} />;
 }
 
-function ExercisePlayer({
-	type,
-	startAt,
-}: {
-	type: CatalogType;
-	startAt?: string;
-}) {
+function ExercisePlayer({ type }: { type: CatalogType }) {
 	const { t } = useI18n();
 	const naming = useNoteNaming();
-	const { key, octave: wantedOctave, bpm, setLast } = usePiano();
+	const { key, octave: wantedOctave, bpm, setLastTypeId } = usePiano();
 	const player = useScorePlayer();
 	const [openSetting, setOpenSetting] = useState<PianoSetting | null>(null);
 
-	const exercises = useMemo(() => exercisesOf(type, ALL_MELODIES), [type]);
-	const [index, setIndex] = useState(() =>
-		Math.max(0, exercises.findIndex(e => e.id === startAt)),
-	);
-	const exercise = exercises[index];
 	useEffect(() => {
-		setLast({ typeId: type.id, exerciseId: exercise.id });
-	}, [setLast, type.id, exercise.id]);
+		setLastTypeId(type.id);
+	}, [setLastTypeId, type.id]);
 
 	const fitting = useMemo(
-		() => fittingOctaves(o => exerciseScore(type, exercise, key, o)),
-		[type, exercise, key],
+		() => fittingOctaves(o => patternScore(type, key, o)),
+		[type, key],
 	);
 	const octave = nearestOctave(fitting, wantedOctave);
 	const score = useMemo(
-		() => exerciseScore(type, exercise, key, octave),
-		[type, exercise, key, octave],
+		() => patternScore(type, key, octave),
+		[type, key, octave],
 	);
 	const musicXml = useMemo(() => scoreToMusicXml(score), [score]);
 
 	const current = score.notes[player.activeIndex]?.[0];
 	const counting = player.countIn > 0;
 	const lit = counting ? [...score.chord] : current ? [current] : [];
-
-	const goTo = (next: number) => {
-		player.stop();
-		setIndex(next);
-	};
 
 	return (
 		<View className="flex-1 bg-background">
@@ -99,14 +73,6 @@ function ExercisePlayer({
 					title={t(`piano.types.${type.id}`)}
 					fallback={`/piano/${type.topic}`}
 				/>
-				{exercises.length > 1 && (
-					<ExerciseSwitcher
-						exercise={exercise}
-						index={index}
-						total={exercises.length}
-						onChange={goTo}
-					/>
-				)}
 
 				<ScoreSheet
 					musicXml={musicXml}
@@ -151,7 +117,6 @@ function ExercisePlayer({
 
 				<PianoSettingsBar
 					octave={octave}
-					showKey={exercise.kind === 'pattern'}
 					onOpen={setOpenSetting}
 				/>
 				<View className="items-center">
@@ -187,47 +152,6 @@ function ExercisePlayer({
 					onClosed={() => setOpenSetting(null)}
 				/>
 			)}
-		</View>
-	);
-}
-
-/** Moves between the pattern and the melodies of a type. */
-function ExerciseSwitcher({
-	exercise,
-	index,
-	total,
-	onChange,
-}: {
-	exercise: Exercise;
-	index: number;
-	total: number;
-	onChange: (index: number) => void;
-}) {
-	const { t } = useI18n();
-	const name =
-		exercise.kind === 'pattern'
-			? t('piano.pattern')
-			: (exercise.melody.title ?? t(`piano.melodies.${exercise.id}`));
-	return (
-		<View className="flex-row items-center justify-between gap-3">
-			<IconButton
-				icon={ChevronLeft}
-				label={t('piano.previous')}
-				disabled={index === 0}
-				onPress={() => onChange(index - 1)}
-			/>
-			<View className="flex-1 items-center" accessibilityLiveRegion="polite">
-				<Txt className="font-body-semibold text-[15px]">{name}</Txt>
-				<Txt variant="caption">
-					{t('piano.position', { index: index + 1, total })}
-				</Txt>
-			</View>
-			<IconButton
-				icon={ChevronRight}
-				label={t('piano.next')}
-				disabled={index === total - 1}
-				onPress={() => onChange(index + 1)}
-			/>
 		</View>
 	);
 }

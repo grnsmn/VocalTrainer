@@ -14,15 +14,12 @@ import { Txt } from './Txt';
 
 export type PianoSetting = 'key' | 'octave' | 'bpm';
 
-/** The settings in use, each one a button that opens its sheet. */
 export function PianoSettingsBar({
 	octave,
-	showKey,
 	onOpen,
 }: {
-	/** The octave being played: the chosen one may not fit the exercise */
+	/** The one played: the chosen one may not fit the exercise */
 	octave: StartOctave;
-	showKey: boolean;
 	onOpen: (setting: PianoSetting) => void;
 }) {
 	const { t } = useI18n();
@@ -31,13 +28,11 @@ export function PianoSettingsBar({
 	const keyName = noteLabel(key, naming);
 	return (
 		<View className="flex-row justify-center gap-2">
-			{showKey && (
-				<SettingButton
-					label={keyName}
-					accessibilityLabel={`${t('piano.key')}: ${keyName}`}
-					onPress={() => onOpen('key')}
-				/>
-			)}
+			<SettingButton
+				label={keyName}
+				accessibilityLabel={`${t('piano.key')}: ${keyName}`}
+				onPress={() => onOpen('key')}
+			/>
 			<SettingButton
 				label={t('piano.octave', { octave })}
 				onPress={() => onOpen('octave')}
@@ -79,7 +74,6 @@ const TITLES: Record<PianoSetting, string> = {
 	bpm: 'piano.tempo',
 };
 
-/** The sheet of one setting. Render it only while it is open. */
 export function PianoSettingSheet({
 	setting,
 	octave,
@@ -90,7 +84,6 @@ export function PianoSettingSheet({
 	setting: PianoSetting;
 	octave: StartOctave;
 	fittingOctaves: readonly StartOctave[];
-	/** Called before a setting changes: what is playing no longer matches */
 	onChange: () => void;
 	onClosed: () => void;
 }) {

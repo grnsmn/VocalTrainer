@@ -1,6 +1,5 @@
 import type { Score, ScoreNote } from './types';
 
-/** What sounds at a moment of the run: count-in, a note, or nothing more. */
 export type Moment =
 	| { phase: 'countIn'; beatsLeft: number }
 	| { phase: 'notes'; index: number }
@@ -10,7 +9,7 @@ export type Moment =
 export const countInBeats = ({ beatsPerMeasure }: Pick<Score, 'beatsPerMeasure'>): number =>
 	beatsPerMeasure > 2 ? beatsPerMeasure : beatsPerMeasure * 2;
 
-/** Beat on which each note starts, from the first note of the melody. */
+/** Beat on which each note starts. */
 export function noteStarts(notes: readonly ScoreNote[]): number[] {
 	const starts: number[] = [];
 	let beat = 0;
@@ -21,13 +20,13 @@ export function noteStarts(notes: readonly ScoreNote[]): number[] {
 	return starts;
 }
 
-/** The moment `beat` beats after the start (of the count-in, if there is one). */
+/** What sounds this many beats after the start, count-in included. */
 export function momentAt(
 	elapsedBeats: number,
 	countIn: number,
 	notes: readonly ScoreNote[],
 ): Moment {
-	// Slightly negative until the first sound, which is scheduled ahead
+	// Negative until the first sound, which is scheduled ahead
 	const beat = Math.max(0, elapsedBeats);
 	if (beat < countIn)
 		return { phase: 'countIn', beatsLeft: countIn - Math.floor(beat) };

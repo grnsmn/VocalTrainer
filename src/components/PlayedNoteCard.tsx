@@ -13,27 +13,26 @@ import { Txt } from './Txt';
 const LINE_GAP = 10;
 const STEP = LINE_GAP / 2;
 const VIEW = { width: 112, top: -56, height: 84 };
-/** Size on short screens, where the topics need the room */
 const COMPACT_SCALE = 0.7;
 const NOTE_X = 80;
 const HEAD = { rx: 6.2, ry: 4.6 };
 const STEM_LENGTH = 32;
 const MIDDLE_LINE_STEP = 4;
 const LINES = [0, 1, 2, 3, 4];
-/** Before the first note: the clef of the octave most voices start from */
 const EMPTY_CLEF = 'tenor';
 
-/** The note just played, on the staff and by name; a hint until there is one. */
 export function PlayedNoteCard({
 	note,
 	held,
 	hint,
+	keepHint = false,
 	compact = false,
 }: {
 	note: string | undefined;
-	/** The key is still down */
 	held: boolean;
 	hint: string;
+	/** Show the hint under the note too, not only before the first one */
+	keepHint?: boolean;
 	compact?: boolean;
 }) {
 	const { t } = useI18n();
@@ -53,14 +52,18 @@ export function PlayedNoteCard({
 				scale={compact ? COMPACT_SCALE : 1}
 			/>
 			<View className="flex-1">
-				{note ? (
+				{note && (
 					<Txt
 						className={`font-heading-bold !text-[32px] !leading-[38px] text-center ${held ? 'text-primary' : 'text-foreground'}`}
 					>
 						{name}
 					</Txt>
-				) : (
-					<Txt variant="caption" className="leading-5">
+				)}
+				{(!note || keepHint) && (
+					<Txt
+						variant="caption"
+						className={`leading-5 ${note ? 'text-center' : ''}`}
+					>
 						{hint}
 					</Txt>
 				)}
@@ -158,7 +161,6 @@ function StaffNoteMark({
 	);
 }
 
-/** The keyboard names its black keys with sharps only. */
 function Sharp({ x, y, color }: { x: number; y: number; color: string }) {
 	return (
 		<Path

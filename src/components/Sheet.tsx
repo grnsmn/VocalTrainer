@@ -16,7 +16,6 @@ import { Txt } from './Txt';
 
 const MAX_WIDTH = 560;
 
-// Light, so that what the choice changes stays visible behind the sheet
 const Backdrop = (props: BottomSheetBackdropProps) => (
 	<BottomSheetBackdrop
 		{...props}
@@ -27,11 +26,8 @@ const Backdrop = (props: BottomSheetBackdropProps) => (
 );
 
 /**
- * A panel from the bottom of a full-screen route, as tall as its content.
- * Render it only while it is open: it slides in on mount and calls `onClosed`
- * once it has slid out. It is not a BottomSheetModal because in 5.2.14 that one
- * may not reopen if its parent renders while it closes
- * (gorhom/react-native-bottom-sheet#2818).
+ * Render it only while open: it slides in on mount. Not a BottomSheetModal, which
+ * may not reopen (gorhom/react-native-bottom-sheet#2818).
  */
 export function Sheet({
 	title,
@@ -63,7 +59,7 @@ export function Sheet({
 			enablePanDownToClose
 			onClose={onClosed}
 			backdropComponent={Backdrop}
-			// Otherwise the whole sheet is one element for screen readers
+			// Otherwise screen readers see the sheet as one element
 			accessible={false}
 			style={{ marginHorizontal: Math.max(0, (width - MAX_WIDTH) / 2) }}
 			backgroundStyle={{ backgroundColor: colors.card }}

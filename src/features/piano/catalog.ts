@@ -1,27 +1,24 @@
 export const TOPICS = ['scales', 'modes', 'intervals', 'arpeggios'] as const;
 export type TopicId = (typeof TOPICS)[number];
 
-/** How the app builds the notes of a type's pattern, in any key. */
 export type Pattern =
-	/** Up through these intervals from the tonic to the octave, and back down */
+	/** Up through the steps to the octave, and back down */
 	| {
 			readonly kind: 'run';
 			readonly steps: readonly string[];
-			/** When the way down differs from the way up, from low to high */
+			/** Only if different from the way up; low to high */
 			readonly stepsDown?: readonly string[];
 	  }
-	/** Every semitone up to the octave and back */
 	| { readonly kind: 'chromatic' }
-	/** The interval on each degree of the major scale that has it, up then down */
+	/** On each degree of the major scale that has it, up then down */
 	| { readonly kind: 'interval'; readonly interval: string };
 
 export type ExerciseType = {
 	readonly id: string;
 	readonly topic: TopicId;
 	readonly pattern: Pattern;
-	/** Key signature, counted in fifths from the major key on the same tonic */
+	/** Key signature, in fifths from the major key on the same tonic */
 	readonly signature: number;
-	/** Chord that gives the pitch, as intervals from the tonic */
 	readonly chord: readonly string[];
 };
 
@@ -52,7 +49,7 @@ const interval = (name: string) => ({
 	chord: MAJOR,
 });
 
-/** Every exercise type, in the order they are listed in their topic. */
+/** In the order they are listed. */
 export const EXERCISE_TYPES = [
 	{ id: 'major', ...run('scales', '1P 2M 3M 4P 5P 6M 7M', 0, MAJOR) },
 	{
@@ -143,9 +140,6 @@ const TYPES: readonly CatalogType[] = EXERCISE_TYPES;
 
 export const isTopicId = (value: unknown): value is TopicId =>
 	TOPICS.some(topic => topic === value);
-
-export const isExerciseTypeId = (value: unknown): value is ExerciseTypeId =>
-	TYPES.some(type => type.id === value);
 
 export const typesOf = (topic: TopicId): CatalogType[] =>
 	TYPES.filter(type => type.topic === topic);

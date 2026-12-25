@@ -2,7 +2,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { MELODIES } from '../melodies';
 import { countInBeats, momentAt, noteStarts } from '../timing';
 import type { ScoreNote } from '../types';
 
@@ -20,9 +19,8 @@ describe('noteStarts', () => {
 
 describe('countInBeats', () => {
 	it('is one measure, or two of 2/4', () => {
-		const [melody] = MELODIES;
 		const inMeter = (beatsPerMeasure: number) =>
-			countInBeats({ ...melody, beatsPerMeasure });
+			countInBeats({ beatsPerMeasure });
 		assert.deepEqual([2, 3, 4].map(inMeter), [4, 3, 4]);
 	});
 });

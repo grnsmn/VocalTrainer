@@ -2,21 +2,23 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { MELODIES, placeMelody } from '../melodies';
+import { type ExerciseTypeId, findType } from '../catalog';
+import type { Key, StartOctave } from '../keys';
 import { scoreToMusicXml } from '../musicxml';
+import { patternScore } from '../patterns';
 import type { Score } from '../types';
 
-function xml(id: string, octave: 2 | 3 | 4) {
-	const melody = MELODIES.find(m => m.id === id);
-	assert.ok(melody);
-	return scoreToMusicXml(placeMelody(melody, octave));
+function xml(id: ExerciseTypeId, key: Key, octave: StartOctave) {
+	const type = findType(id);
+	assert.ok(type);
+	return scoreToMusicXml(patternScore(type, key, octave));
 }
 
 describe('scoreToMusicXml', () => {
 	it('writes every note, in measures of four', () => {
-		const score = xml('steps', 4);
-		assert.equal(score.match(/<note>/g)?.length, 8);
-		assert.equal(score.match(/<measure /g)?.length, 2);
+		const score = xml('major', 'C', 4);
+		assert.equal(score.match(/<note>/g)?.length, 15);
+		assert.equal(score.match(/<measure /g)?.length, 4);
 	});
 	it('splits measures by note length and writes each length', () => {
 		const waltz: Score = {
@@ -38,23 +40,23 @@ describe('scoreToMusicXml', () => {
 		assert.match(second, /<duration>6<\/duration><type>half<\/type><dot\/>/);
 	});
 	it('writes the key signature, sharps, flats and minor', () => {
-		assert.match(xml('arpeggio', 4), /<fifths>2<\/fifths>/);
-		assert.match(xml('thirds', 4), /<fifths>-1<\/fifths>/);
-		assert.match(xml('minor', 4), /<fifths>0<\/fifths>/);
+		assert.match(xml('major', 'D', 3), /<fifths>2<\/fifths>/);
+		assert.match(xml('major', 'F', 3), /<fifths>-1<\/fifths>/);
+		assert.match(xml('naturalMinor', 'A', 3), /<fifths>0<\/fifths>/);
 	});
 	it('writes altered notes with their spelling', () => {
 		assert.match(
-			xml('thirds', 4),
-			/<step>B<\/step><alter>-1<\/alter><octave>4/,
+			xml('major', 'F', 3),
+			/<step>B<\/step><alter>-1<\/alter><octave>3/,
 		);
 		assert.match(
-			xml('minor', 4),
+			xml('harmonicMinor', 'A', 3),
 			/<step>G<\/step><alter>1<\/alter><octave>4/,
 		);
 	});
 	it('picks the clef from the octave', () => {
-		assert.match(xml('steps', 2), /<sign>F<\/sign><line>4<\/line><\/clef>/);
-		assert.match(xml('steps', 3), /<clef-octave-change>-1</);
-		assert.match(xml('steps', 4), /<sign>G<\/sign><line>2<\/line><\/clef>/);
+		assert.match(xml('major', 'C', 2), /<sign>F<\/sign><line>4<\/line><\/clef>/);
+		assert.match(xml('major', 'C', 3), /<clef-octave-change>-1</);
+		assert.match(xml('major', 'C', 4), /<sign>G<\/sign><line>2<\/line><\/clef>/);
 	});
 });

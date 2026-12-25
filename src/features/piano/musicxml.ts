@@ -3,7 +3,7 @@ import { Note } from 'tonal';
 import { type ClefId, clefOf } from './staff';
 import type { NoteBeats, Score, ScoreNote } from './types';
 
-/** MusicXML time units in a quarter note: enough for eighth notes */
+/** MusicXML time units in a quarter note */
 const DIVISIONS = 2;
 
 const NOTE_TYPES: Record<NoteBeats, string> = {
@@ -37,7 +37,6 @@ function attributesXml(score: Score): string {
 	return `<attributes><divisions>${DIVISIONS}</divisions><key><fifths>${score.fifths}</fifths></key><time><beats>${score.beatsPerMeasure}</beats><beat-type>4</beat-type></time><clef><sign>${clef.sign}</sign><line>${clef.line}</line>${octaveChange}</clef></attributes>`;
 }
 
-/** Splits the notes at the barlines. */
 function toMeasures(
 	notes: readonly ScoreNote[],
 	beatsPerMeasure: number,
@@ -55,7 +54,6 @@ function toMeasures(
 	return measures;
 }
 
-/** The score as a MusicXML document with one staff. */
 export function scoreToMusicXml(score: Score): string {
 	const measures = toMeasures(score.notes, score.beatsPerMeasure).map((notes, i, all) => {
 		const attributes = i === 0 ? attributesXml(score) : '';

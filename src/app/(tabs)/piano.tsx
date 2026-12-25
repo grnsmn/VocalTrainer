@@ -2,7 +2,6 @@ import { router } from 'expo-router';
 import { Play } from 'lucide-react-native';
 import { useState } from 'react';
 import {
-	Platform,
 	Pressable,
 	ScrollView,
 	useWindowDimensions,
@@ -23,30 +22,28 @@ import {
 import { TOPIC_ICONS } from '@/features/piano/icons';
 import { usePiano } from '@/features/piano/store';
 import { useScorePlayer } from '@/features/piano/useScorePlayer';
-import { SIDEBAR_FROM } from '@/features/ui/tabBar';
+import { isComputer } from '@/features/ui/device';
 import { useI18n } from '@/i18n';
 import { colors } from '@/theme/colors';
 
-/** Below this height the note card and the keyboard shrink, to leave room for the topics */
+/** Below this height the note card and the keyboard shrink */
 const SHORT_SCREEN = 700;
 const SHORT_KEYBOARD_HEIGHT = 120;
 
 export default function PianoScreen() {
 	const { t } = useI18n();
-	const last = usePiano(s => s.last);
-	const lastType = findType(last?.typeId);
+	const lastType = findType(usePiano(s => s.lastTypeId));
 	const player = useScorePlayer();
-	/** The last key pressed stays on the staff after its release, to have time to read it */
+	/** Kept after the key is released, to have time to read it */
 	const [played, setPlayed] = useState<{ note: string; held: boolean } | null>(
 		null,
 	);
-	const { width, height } = useWindowDimensions();
+	const { height } = useWindowDimensions();
 	const short = height < SHORT_SCREEN;
-	const onComputer = Platform.OS === 'web' && width >= SIDEBAR_FROM;
+	const onComputer = isComputer();
 
 	return (
 		<Screen scroll={false}>
-			{/* The topics scroll when short of space; the keyboard always stays in view */}
 			<ScrollView
 				className="flex-1"
 				contentContainerClassName="gap-4 grow"
@@ -54,14 +51,14 @@ export default function PianoScreen() {
 			>
 				<View>
 					<Txt variant="caption" className="text-sm">
-						{t('piano.subtitle')}
+						{t('nav.piano')}
 					</Txt>
 					<Txt variant="title" className="mt-1">
-						{t('nav.piano')}
+						{t('piano.title')}
 					</Txt>
 				</View>
 
-				{last && lastType && (
+				{lastType && (
 					<ListRow
 						icon={TOPIC_ICONS[lastType.topic]}
 						title={t(`piano.types.${lastType.id}`)}
@@ -73,11 +70,7 @@ export default function PianoScreen() {
 						onPress={() =>
 							router.push({
 								pathname: '/piano/[topic]/[type]',
-								params: {
-									topic: lastType.topic,
-									type: lastType.id,
-									exercise: last.exerciseId,
-								},
+								params: { topic: lastType.topic, type: lastType.id },
 							})
 						}
 					/>
@@ -95,6 +88,7 @@ export default function PianoScreen() {
 				note={played?.note}
 				held={played?.held ?? false}
 				compact={short}
+				keepHint={onComputer}
 				hint={t(
 					!player.available
 						? 'piano.noSound'

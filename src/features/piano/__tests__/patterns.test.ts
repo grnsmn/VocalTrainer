@@ -5,8 +5,8 @@ import { describe, it } from 'node:test';
 import { Note } from 'tonal';
 
 import { EXERCISE_TYPES, type ExerciseTypeId, findType } from '../catalog';
-import { fittingOctaves, nearestOctave } from '../exercises';
 import { type Key, KEYS, type StartOctave } from '../keys';
+import { fittingOctaves, nearestOctave, scoreFits } from '../octaves';
 import { patternScore } from '../patterns';
 
 function score(id: ExerciseTypeId, key: Key, octave: StartOctave) {
@@ -82,6 +82,15 @@ describe('patternScore', () => {
 				const fitting = fittingOctaves(o => patternScore(type, key, o));
 				assert.ok(fitting.length > 0, `${type.id} in ${key}`);
 			}
+	});
+});
+
+describe('scoreFits', () => {
+	it('rejects notes past the ends of the keyboard', () => {
+		const base = score('majorTriad', 'C', 4);
+		assert.equal(scoreFits(base), true);
+		assert.equal(scoreFits({ ...base, notes: [['D5', 1]] }), false);
+		assert.equal(scoreFits({ ...base, notes: [['B1', 1]] }), false);
 	});
 });
 

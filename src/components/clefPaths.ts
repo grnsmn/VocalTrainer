@@ -1,7 +1,6 @@
 /**
- * Clef outlines, as drawn by OpenSheetMusicDisplay in the exercises so that the
- * two staffs look the same. Staff lines are 10 units apart; `bottomLine` is the
- * y of the lowest one and `left` the clef's left edge.
+ * Clefs as OpenSheetMusicDisplay draws them. Staff lines are 10 units apart;
+ * `bottomLine` is the y of the lowest one.
  */
 export const TREBLE_CLEF = {
 	bottomLine: 53.5,

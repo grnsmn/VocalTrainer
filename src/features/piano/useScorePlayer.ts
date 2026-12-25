@@ -15,16 +15,14 @@ import type { ScoreNote } from './types';
 
 /** Margin before the chord, so it is not scheduled late */
 const LEAD_IN_S = 0.1;
-/** How often the screen checks what is sounding (display only, not timing) */
+/** For the display only, not for timing */
 const DISPLAY_TICK_MS = 25;
-/** Part of its length a note is held, so that repeated notes stay apart */
+/** Held part of a note, so that repeated ones stay apart */
 const NOTE_LENGTH = 0.9;
-/** Softer than the score: three notes sound together */
 const CHORD_VELOCITY = 0.6;
 const CHORD_PREVIEW_S = 2;
 
-// The library has native code and is missing in Expo Go, where importing it
-// throws: load it only if present. Without it the screen works, silent.
+// Missing in Expo Go, where importing it throws: the screen then works, silent.
 let audioApi: typeof import('react-native-audio-api') | null = null;
 try {
 	// eslint-disable-next-line @typescript-eslint/no-require-imports -- intentional conditional import
@@ -33,14 +31,14 @@ try {
 	audioApi = null;
 }
 
-/** A piano on one context, hiding whether recordings or the synth play. */
+/** Hides whether the recordings or the synth play. */
 function createPiano(ctx: AudioContext, samples: PianoSamples | null) {
 	const sampler = samples ? createPianoSampler(ctx, samples) : null;
 	const synth = sampler ? null : createPianoSynth(ctx);
 	return {
 		ctx,
 		samples,
-		/** Plays a note and returns how to end it: like a key let go, or at once. */
+		/** Returns how to end the note: like a key let go, or at once. */
 		play(note: string, time: number, duration?: number, velocity?: number) {
 			const midi = noteToMidi(note);
 			if (midi == null) return null;
@@ -68,10 +66,8 @@ type Sound = NonNullable<ReturnType<Piano['play']>>;
 const IDLE = { running: false, countIn: 0, activeIndex: -1 };
 
 /**
- * Plays a score to sing along with. With a count-in, the chord of the key rings
- * through it and the notes start on the next beat. Everything is scheduled on
- * the audio clock, and the screen follows the same clock. Also plays the keys
- * the user presses.
+ * Plays a score, after an optional count-in with a chord, and the keys the user
+ * presses. Sound is scheduled on the audio clock and the screen follows it.
  */
 export function useScorePlayer() {
 	const piano = useRef<Piano | null>(null);
@@ -85,7 +81,7 @@ export function useScorePlayer() {
 		if (!audioApi) return;
 		const { decodeAudioData } = audioApi;
 		let current = true;
-		// Decoding on the web goes through an audio context, which needs the listener fix
+		// Decoding on the web creates an audio context, which needs this fix
 		ensureWebAudioListener();
 		loadPianoSamples(GRAND_PIANO, input => decodeAudioData(input)).then(
 			loaded => {
@@ -99,7 +95,7 @@ export function useScorePlayer() {
 		};
 	}, []);
 
-	// Created on the first sound: browsers only allow audio after a gesture.
+	// Browsers only allow audio after a gesture
 	const readyPiano = useCallback((): Piano | null => {
 		if (!audioApi) return null;
 		ensureWebAudioListener();
@@ -125,7 +121,6 @@ export function useScorePlayer() {
 	useEffect(
 		() => () => {
 			clearTimer();
-			// Forget the context, so a remount makes a new one
 			const ctx = piano.current?.ctx;
 			piano.current = null;
 			scheduled.current = [];
@@ -144,7 +139,6 @@ export function useScorePlayer() {
 			}: {
 				bpm: number;
 				countInBeats?: number;
-				/** Sounds during the count-in */
 				chord?: readonly string[];
 			},
 		) => {
@@ -188,7 +182,7 @@ export function useScorePlayer() {
 				}
 				const countIn = moment.phase === 'countIn' ? moment.beatsLeft : 0;
 				const activeIndex = moment.phase === 'notes' ? moment.index : -1;
-				// Same state object while nothing changes, so the screen does not re-render
+				// Same object while nothing changes: no re-render
 				setState(last =>
 					last.running &&
 					last.countIn === countIn &&
