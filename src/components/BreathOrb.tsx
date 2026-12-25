@@ -2,7 +2,6 @@ import { memo, useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
 	Easing,
-	interpolateColor,
 	useAnimatedStyle,
 	useReducedMotion,
 	useSharedValue,
@@ -20,10 +19,16 @@ const DOT = 12;
 /** Orb text scales with the orb: label and sub line as fractions of its size. */
 const LABEL_RATIO = 0.13;
 const SUB_RATIO = 0.075;
-/** Core color by tone; the order is the interpolation index. */
-const TONES = ['breath', 'hold', 'countIn'] as const;
-export type OrbTone = (typeof TONES)[number];
-const TONE_COLORS = [colors.primary, colors.peach, colors.countIn];
+export type OrbTone = 'breath' | 'hold' | 'countIn';
+/**
+ * Core color by tone. Applied at once, not animated: the phase changes on a
+ * beat and the color must change with it (a fade lagged behind the beat).
+ */
+const TONE_COLORS: Readonly<Record<OrbTone, string>> = {
+	breath: colors.primary,
+	hold: colors.peach,
+	countIn: colors.countIn,
+};
 /** Halo and filled core as fractions of the orb: a big core with thin auras around it. */
 const HALO = 0.88;
 const CORE = 0.76;
@@ -62,7 +67,7 @@ export function BreathOrb({
 	const box = size + 2 * (RING_GAP + DOT);
 	const labelSize = Math.round(size * LABEL_RATIO);
 	const subSize = Math.round(size * SUB_RATIO);
-	const ink = TONE_COLORS[TONES.indexOf(tone)];
+	const ink = TONE_COLORS[tone];
 	const orbScale = useOrbScale(scale, durationMs);
 
 	return (
@@ -182,16 +187,7 @@ const OrbCircle = memo(function OrbCircle({
 	orbScale: SharedValue<number>;
 	tone: OrbTone;
 }) {
-	const reduced = useReducedMotion();
-	const toneIndex = TONES.indexOf(tone);
-	const h = useSharedValue(toneIndex);
-	useEffect(() => {
-		h.value = reduced ? toneIndex : withTiming(toneIndex, { duration: 400 });
-	}, [toneIndex, reduced, h]);
 	const animated = useAnimatedStyle(() => ({ transform: [{ scale: orbScale.value }] }));
-	const coreStyle = useAnimatedStyle(() => ({
-		backgroundColor: interpolateColor(h.value, [0, 1, 2], TONE_COLORS),
-	}));
 	return (
 		<Animated.View
 			pointerEvents="none"
@@ -208,7 +204,14 @@ const OrbCircle = memo(function OrbCircle({
 					{ width: size * HALO, height: size * HALO, borderRadius: (size * HALO) / 2, backgroundColor: colors.card },
 				]}
 			>
-				<Animated.View style={[{ width: size * CORE, height: size * CORE, borderRadius: (size * CORE) / 2 }, coreStyle]} />
+				<View
+					style={{
+						width: size * CORE,
+						height: size * CORE,
+						borderRadius: (size * CORE) / 2,
+						backgroundColor: TONE_COLORS[tone],
+					}}
+				/>
 			</View>
 		</Animated.View>
 	);
