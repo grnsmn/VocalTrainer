@@ -2,7 +2,6 @@ import { memo, useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
 	Easing,
-	interpolateColor,
 	useAnimatedStyle,
 	useReducedMotion,
 	useSharedValue,
@@ -14,23 +13,35 @@ import { colors } from '@/theme/colors';
 
 import { Txt } from './Txt';
 
-/** Gap between the orb and the ring of beat dots around it. */
-const RING_GAP = 18;
-const DOT = 12;
 /** Orb text scales with the orb: label and sub line as fractions of its size. */
 const LABEL_RATIO = 0.13;
 const SUB_RATIO = 0.075;
-/** Core color by tone; the order is the interpolation index. */
-const TONES = ['breath', 'hold', 'countIn'] as const;
-export type OrbTone = (typeof TONES)[number];
-const TONE_COLORS = [colors.primary, colors.peach, colors.countIn];
+/**
+ * Beat dots under the label, as fractions of the orb: the row fits inside the
+ * core even at its smallest (exhale) scale. Dots shrink to keep a step on one
+ * row, down to DOT_MIN; longer steps wrap.
+ */
+const DOTS_WIDTH_RATIO = 0.44;
+const DOT_RATIO = 0.045;
+const DOT_MIN = 6;
+const DOT_GAP_RATIO = 0.6;
+export type OrbTone = 'breath' | 'hold' | 'countIn';
+/**
+ * Core color by tone. Applied at once, not animated: the phase changes on a
+ * beat and the color must change with it (a fade lagged behind the beat).
+ */
+const TONE_COLORS: Readonly<Record<OrbTone, string>> = {
+	breath: colors.primary,
+	hold: colors.peach,
+	countIn: colors.countIn,
+};
 /** Halo and filled core as fractions of the orb: a big core with thin auras around it. */
 const HALO = 0.88;
 const CORE = 0.76;
 
 /**
  * Breath orb: expands while inhaling, contracts while exhaling, turns peach
- * while holding. Around it, one dot per beat of the current step fills up in time.
+ * while holding. Under the label, one dot per beat of the current step fills up in time.
  */
 export function BreathOrb({
 	scale,
@@ -50,7 +61,7 @@ export function BreathOrb({
 	sub: string;
 	/** Core color: breathing (light blue), hold (peach) or count-in (lilac) */
 	tone?: OrbTone;
-	/** Beats in the current step: one dot each around the orb (0 = no ring) */
+	/** Beats in the current step: one dot each under the label, in place of `sub` (0 = show `sub`) */
 	beats?: number;
 	/** Current beat, 0-based; dots up to it are filled (-1 = none) */
 	beat?: number;
@@ -59,10 +70,8 @@ export function BreathOrb({
 	/** Screen reader label for the tap action (e.g. "Avvia") */
 	actionLabel?: string;
 }) {
-	const box = size + 2 * (RING_GAP + DOT);
 	const labelSize = Math.round(size * LABEL_RATIO);
 	const subSize = Math.round(size * SUB_RATIO);
-	const ink = TONE_COLORS[TONES.indexOf(tone)];
 	const orbScale = useOrbScale(scale, durationMs);
 
 	return (
@@ -73,21 +82,10 @@ export function BreathOrb({
 			accessibilityLabel={onPress ? `${actionLabel ?? ''} ${label} ${sub}`.replace(/\s+/g, ' ').trim() : undefined}
 			// Static style, not ({ pressed }) => …: on Android with NativeWind a function
 			// style was ignored and the circle stayed 0×0 (invisible text).
-			style={[{ width: box, height: box }, styles.center]}
+			style={[{ width: size, height: size }, styles.center]}
 			className="active:opacity-85"
 		>
-			{Array.from({ length: beats }, (_, i) => (
-				<RingDot
-					key={i}
-					angle={-Math.PI / 2 + (i / beats) * Math.PI * 2}
-					on={i <= beat}
-					ink={ink}
-					orbScale={orbScale}
-					size={size}
-					center={box / 2}
-				/>
-			))}
-			<OrbCircle size={size} offset={(box - size) / 2} orbScale={orbScale} tone={tone} />
+			<OrbCircle size={size} orbScale={orbScale} tone={tone} />
 			{/* Text stays in normal flow, centered by the Pressable, with the animated
 			    circle behind it: a second absolute layer above the circle was not drawn
 			    on Android. Fixed color, independent of the theme. */}
@@ -98,19 +96,23 @@ export function BreathOrb({
 			>
 				{label}
 			</Txt>
-			<Txt
-				className="font-body-semibold text-center mt-1.5"
-				style={{ color: colors.onPrimary, fontSize: subSize, lineHeight: Math.round(subSize * 1.3) }}
-				pointerEvents="none"
-			>
-				{sub}
-			</Txt>
+			{beats > 0 ? (
+				<BeatDots beats={beats} beat={beat} size={size} />
+			) : (
+				<Txt
+					className="font-body-semibold text-center mt-1.5"
+					style={{ color: colors.onPrimary, fontSize: subSize, lineHeight: Math.round(subSize * 1.3) }}
+					pointerEvents="none"
+				>
+					{sub}
+				</Txt>
+			)}
 		</Pressable>
 	);
 }
 
 /**
- * The orb's animated scale, shared by the circle and the beat dots so they move together.
+ * The orb's animated scale.
  * Animates only toward a new target: a hold keeps the size the inhale reached.
  */
 function useOrbScale(scale: number, durationMs: number) {
@@ -124,46 +126,34 @@ function useOrbScale(scale: number, durationMs: number) {
 	return s;
 }
 
-/** One beat dot: stays at the same distance from the orb's edge while it grows and shrinks. */
-const RingDot = memo(function RingDot({
-	angle,
-	on,
-	ink,
-	orbScale,
-	size,
-	center,
-}: {
-	angle: number;
-	on: boolean;
-	ink: string;
-	orbScale: SharedValue<number>;
-	size: number;
-	center: number;
-}) {
-	const position = useAnimatedStyle(() => {
-		const radius = (size * orbScale.value) / 2 + RING_GAP + DOT / 2;
-		return { transform: [{ translateX: radius * Math.cos(angle) }, { translateY: radius * Math.sin(angle) }] };
-	});
+/** One dot per beat of the step, in a row under the label; dots up to `beat` are filled. */
+function BeatDots({ beats, beat, size }: { beats: number; beat: number; size: number }) {
+	const rowWidth = size * DOTS_WIDTH_RATIO;
+	const dot = Math.max(DOT_MIN, Math.min(size * DOT_RATIO, rowWidth / (beats * (1 + DOT_GAP_RATIO))));
+	const gap = dot * DOT_GAP_RATIO;
 	return (
-		<Animated.View
+		<View
 			pointerEvents="none"
-			style={[
-				{
-					position: 'absolute',
-					left: center - DOT / 2,
-					top: center - DOT / 2,
-					width: DOT,
-					height: DOT,
-					borderRadius: DOT / 2,
-					borderWidth: 1.5,
-					borderColor: on ? ink : colors.muted,
-					backgroundColor: on ? ink : 'transparent',
-				},
-				position,
-			]}
-		/>
+			importantForAccessibility="no-hide-descendants"
+			accessibilityElementsHidden
+			style={[styles.dots, { maxWidth: rowWidth, gap, marginTop: dot }]}
+		>
+			{Array.from({ length: beats }, (_, i) => (
+				<View
+					key={i}
+					style={{
+						width: dot,
+						height: dot,
+						borderRadius: dot / 2,
+						borderWidth: 1.5,
+						borderColor: colors.onPrimary,
+						backgroundColor: i <= beat ? colors.onPrimary : 'transparent',
+					}}
+				/>
+			))}
+		</View>
 	);
-});
+}
 
 /**
  * The animated circle, kept apart and memoized: the screen re-renders on every
@@ -173,30 +163,19 @@ const RingDot = memo(function RingDot({
  */
 const OrbCircle = memo(function OrbCircle({
 	size,
-	offset,
 	orbScale,
 	tone,
 }: {
 	size: number;
-	offset: number;
 	orbScale: SharedValue<number>;
 	tone: OrbTone;
 }) {
-	const reduced = useReducedMotion();
-	const toneIndex = TONES.indexOf(tone);
-	const h = useSharedValue(toneIndex);
-	useEffect(() => {
-		h.value = reduced ? toneIndex : withTiming(toneIndex, { duration: 400 });
-	}, [toneIndex, reduced, h]);
 	const animated = useAnimatedStyle(() => ({ transform: [{ scale: orbScale.value }] }));
-	const coreStyle = useAnimatedStyle(() => ({
-		backgroundColor: interpolateColor(h.value, [0, 1, 2], TONE_COLORS),
-	}));
 	return (
 		<Animated.View
 			pointerEvents="none"
 			style={[
-				{ position: 'absolute', top: offset, left: offset, width: size, height: size },
+				{ position: 'absolute', top: 0, left: 0, width: size, height: size },
 				styles.center,
 				{ borderRadius: size / 2, borderWidth: 1, borderColor: colors.border },
 				animated,
@@ -208,7 +187,14 @@ const OrbCircle = memo(function OrbCircle({
 					{ width: size * HALO, height: size * HALO, borderRadius: (size * HALO) / 2, backgroundColor: colors.card },
 				]}
 			>
-				<Animated.View style={[{ width: size * CORE, height: size * CORE, borderRadius: (size * CORE) / 2 }, coreStyle]} />
+				<View
+					style={{
+						width: size * CORE,
+						height: size * CORE,
+						borderRadius: (size * CORE) / 2,
+						backgroundColor: TONE_COLORS[tone],
+					}}
+				/>
 			</View>
 		</Animated.View>
 	);
@@ -216,4 +202,5 @@ const OrbCircle = memo(function OrbCircle({
 
 const styles = StyleSheet.create({
 	center: { alignItems: 'center', justifyContent: 'center' },
+	dots: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
 });
