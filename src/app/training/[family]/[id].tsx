@@ -61,8 +61,6 @@ const NEXT_STEP_LINE_HEIGHT = 22;
 /** Breath orb size: as wide as the content allows, within these bounds. */
 const ORB_MIN = 220;
 const ORB_MAX = 340;
-/** Room taken by the ring of beat dots around the orb (both sides). */
-const ORB_RING = 60;
 /** Content width cap and side padding of the screen. */
 const CONTENT_MAX = 640;
 const CONTENT_PADDING = 40;
@@ -89,7 +87,7 @@ export default function TrainingScreen() {
 			ORB_MIN,
 			Math.min(
 				ORB_MAX,
-				Math.min(width, CONTENT_MAX) - CONTENT_PADDING - ORB_RING,
+				Math.min(width, CONTENT_MAX) - CONTENT_PADDING,
 				height * 0.42,
 			),
 		),
@@ -302,11 +300,11 @@ export default function TrainingScreen() {
 								counting ? 'countIn' : hold ? 'hold' : 'breath'
 							}
 							beats={
-								started && !untimed && !showPrep && bullet
+								started && !untimed && !counting && bullet
 									? bullet.duration
 									: 0
 							}
-							beat={counting ? -1 : pos.beat}
+							beat={pos.beat}
 							size={
 								showPrep ? Math.round(orbSize * 0.75) : orbSize
 							}
