@@ -1,324 +1,145 @@
+import { router } from 'expo-router';
+import { Play } from 'lucide-react-native';
+import { useState } from 'react';
 import {
-	Keyboard,
-	type LucideIcon,
-	Minus,
-	Play,
-	Plus,
-	Pointer,
-	Square,
-	ChevronDown,
-	Info,
-} from 'lucide-react-native';
-import { type ReactNode, useMemo, useState } from 'react';
-import { Platform, Pressable, ScrollView, View } from 'react-native';
+	Platform,
+	Pressable,
+	ScrollView,
+	useWindowDimensions,
+	View,
+} from 'react-native';
 
-import { IconButton } from '@/components/Buttons';
-import { Chip } from '@/components/Chip';
-import { ProgressSegments } from '@/components/ProgressSegments';
+import { GuidedKeyboard } from '@/components/GuidedKeyboard';
+import { PlayedNoteCard } from '@/components/PlayedNoteCard';
 import { Screen } from '@/components/Screen';
+import { IconCircle, ListRow } from '@/components/Tile';
 import { Txt } from '@/components/Txt';
 import {
-	noteLabel as formatNote,
-	useNoteNaming,
-} from '@/features/piano/labels';
-import {
-	buildScaleSequence,
-	KEYS,
-	type Key,
-	RANGE,
-	SCALE_TYPES,
-	type ScaleTypeId,
-	scaleFits,
-	START_OCTAVES,
-	type StartOctave,
-} from '@/features/piano/scales';
-import { useUi } from '@/features/ui/store';
+	findType,
+	type TopicId,
+	TOPICS,
+	typesOf,
+} from '@/features/piano/catalog';
+import { TOPIC_ICONS } from '@/features/piano/icons';
+import { usePiano } from '@/features/piano/store';
+import { useScorePlayer } from '@/features/piano/useScorePlayer';
+import { SIDEBAR_FROM } from '@/features/ui/tabBar';
 import { useI18n } from '@/i18n';
-import { PianoKeyboard, usePianoPlayer } from 'react-native-piano-keyboard';
-import { GRAND_PIANO } from 'react-native-piano-keyboard/grand-piano';
 import { colors } from '@/theme/colors';
 
-const DEFAULT_BPM = 80;
-const MIN_BPM = 40;
-const MAX_BPM = 160;
-const BPM_STEP = 4;
-
-const KEYBOARD_COLORS = {
-	background: colors.card,
-	white: colors.foreground,
-	black: colors.background,
-	active: colors.primary,
-	border: colors.border,
-	label: colors.secondary,
-	activeLabel: colors.onPrimary,
-};
-
-/** Highest start octave at which the scale fits, for when the key changes. */
-function fittingOctave(key: Key, wanted: StartOctave): StartOctave {
-	if (scaleFits(key, wanted)) return wanted;
-	return (
-		[...START_OCTAVES]
-			.reverse()
-			.find(o => o < wanted && scaleFits(key, o)) ?? START_OCTAVES[0]
-	);
-}
+/** Below this height the note card and the keyboard shrink, to leave room for the topics */
+const SHORT_SCREEN = 700;
+const SHORT_KEYBOARD_HEIGHT = 120;
 
 export default function PianoScreen() {
 	const { t } = useI18n();
-	const [key, setKey] = useState<Key>('C');
-	const [scaleType, setScaleType] = useState<ScaleTypeId>('majorPentatonic');
-	const [octave, setOctave] = useState<StartOctave>(3);
-	const [bpm, setBpm] = useState(DEFAULT_BPM);
-	const player = usePianoPlayer({ samples: GRAND_PIANO });
-	const naming = useNoteNaming();
-	const introCollapsed = useUi(st => st.pianoIntroCollapsed);
-	const setIntroCollapsed = useUi(st => st.setPianoIntroCollapsed);
-	const noteLabel = (note: string) => formatNote(note, naming);
-
-	const sequence = useMemo(
-		() => buildScaleSequence(key, scaleType, octave),
-		[key, scaleType, octave],
+	const last = usePiano(s => s.last);
+	const lastType = findType(last?.typeId);
+	const player = useScorePlayer();
+	/** The last key pressed stays on the staff after its release, to have time to read it */
+	const [played, setPlayed] = useState<{ note: string; held: boolean } | null>(
+		null,
 	);
-	const current =
-		player.playing && player.activeIndex >= 0
-			? sequence[player.activeIndex]
-			: undefined;
-
-	// A new choice stops the scale that is playing: it no longer matches.
-	const choose = (apply: () => void) => {
-		player.stop();
-		apply();
-	};
+	const { width, height } = useWindowDimensions();
+	const short = height < SHORT_SCREEN;
+	const onComputer = Platform.OS === 'web' && width >= SIDEBAR_FROM;
 
 	return (
-		<Screen>
-			<View>
-				<Txt variant="caption" className="text-sm">
-					{t('piano.subtitle')}
-				</Txt>
-				<Txt variant="title" className="mt-1">
-					{t('nav.piano')}
-				</Txt>
-			</View>
-
-			<View className="bg-card border border-border rounded-[20px] overflow-hidden">
-				<Pressable
-					accessibilityRole="button"
-					accessibilityState={{ expanded: !introCollapsed }}
-					onPress={() => setIntroCollapsed(!introCollapsed)}
-					className="flex-row items-center gap-3 px-4 min-h-12 active:opacity-70"
-				>
-					<Info size={18} color={colors.primary} />
-					<Txt className="flex-1 font-body-semibold text-[15px]">
-						{t('piano.howItWorks')}
-					</Txt>
-					<ChevronDown
-						size={18}
-						color={colors.muted}
-						style={{
-							transform: [
-								{ rotate: introCollapsed ? '0deg' : '180deg' },
-							],
-						}}
-					/>
-				</Pressable>
-				{!introCollapsed && (
-					<View className="px-4 pb-4 gap-2.5">
-						<Txt className="font-body text-[15px] leading-[22px]">
-							{t('piano.intro')}
-						</Txt>
-						<Tip icon={Pointer} text={t('piano.introTap')} />
-						{Platform.OS === 'web' && (
-							<Tip
-								icon={Keyboard}
-								text={t('piano.introComputer')}
-							/>
-						)}
-					</View>
-				)}
-			</View>
-
-			<View className="gap-3">
-				<Section label={t('piano.key')}>
-					<ScrollView
-						horizontal
-						showsHorizontalScrollIndicator={false}
-						contentContainerClassName="gap-2"
-					>
-						{KEYS.map(k => (
-							<Chip
-								key={k}
-								label={noteLabel(k)}
-								selected={k === key}
-								onPress={() =>
-									choose(() => {
-										setKey(k);
-										setOctave(o => fittingOctave(k, o));
-									})
-								}
-							/>
-						))}
-					</ScrollView>
-				</Section>
-				<Section label={t('piano.scale')}>
-					<ScrollView
-						horizontal
-						showsHorizontalScrollIndicator={false}
-						contentContainerClassName="gap-2"
-					>
-						{SCALE_TYPES.map(s => (
-							<Chip
-								key={s.id}
-								label={t(`piano.scales.${s.id}`)}
-								selected={s.id === scaleType}
-								onPress={() => choose(() => setScaleType(s.id))}
-							/>
-						))}
-					</ScrollView>
-				</Section>
-				<Section label={t('piano.startOctave')}>
-					<View className="flex-row gap-2">
-						{START_OCTAVES.map(o => {
-							const fits = scaleFits(key, o);
-							return (
-								<Chip
-									key={o}
-									label={String(o)}
-									accessibilityLabel={
-										fits
-											? t('piano.octave', { octave: o })
-											: t('piano.octaveTooHigh', {
-													octave: o,
-												})
-									}
-									selected={o === octave}
-									disabled={!fits}
-									onPress={() => choose(() => setOctave(o))}
-								/>
-							);
-						})}
-					</View>
-				</Section>
-			</View>
-
-			<View
-				className="flex-1 min-h-[120px] justify-center items-center gap-2"
-				accessibilityLiveRegion="polite"
+		<Screen scroll={false}>
+			{/* The topics scroll when short of space; the keyboard always stays in view */}
+			<ScrollView
+				className="flex-1"
+				contentContainerClassName="gap-4 grow"
+				showsVerticalScrollIndicator={false}
 			>
-				{current ? (
-					<>
-						<Txt className="font-heading-bold text-[44px] leading-[50px]">
-							{noteLabel(current)}
-						</Txt>
-						<Txt variant="caption" className="text-sm">
-							{t('piano.noteOf', {
-								index: player.activeIndex + 1,
-								total: sequence.length,
-							})}
-						</Txt>
-					</>
-				) : (
-					<>
-						<Txt
-							className="font-heading text-base text-center"
-							numberOfLines={2}
-						>
-							{sequence.map(noteLabel).join('  ')}
-						</Txt>
-						<Txt variant="caption" className="text-sm text-center">
-							{t('piano.notesCount', { count: sequence.length })}
-						</Txt>
-					</>
-				)}
-				<View className="self-stretch">
-					<ProgressSegments
-						total={sequence.length}
-						current={player.playing ? player.activeIndex : -1}
-					/>
-				</View>
-				{!player.available && (
-					<Txt variant="caption" className="text-xs text-center">
-						{t('piano.noSound')}
+				<View>
+					<Txt variant="caption" className="text-sm">
+						{t('piano.subtitle')}
 					</Txt>
-				)}
-			</View>
-
-			<View className="flex-row items-center justify-between">
-				<View className="flex-row items-center gap-4">
-					<IconButton
-						icon={Minus}
-						label={t('training.decreaseBpm')}
-						onPress={() =>
-							setBpm(b => Math.max(MIN_BPM, b - BPM_STEP))
-						}
-					/>
-					<View className="w-14 items-center">
-						<Txt className="font-heading text-[26px] leading-8">
-							{bpm}
-						</Txt>
-						<Txt variant="caption" className="text-xs mt-0.5">
-							BPM
-						</Txt>
-					</View>
-					<IconButton
-						icon={Plus}
-						label={t('training.increaseBpm')}
-						onPress={() =>
-							setBpm(b => Math.min(MAX_BPM, b + BPM_STEP))
-						}
-					/>
+					<Txt variant="title" className="mt-1">
+						{t('nav.piano')}
+					</Txt>
 				</View>
-				<IconButton
-					icon={player.playing ? Square : Play}
-					label={player.playing ? t('piano.stop') : t('piano.play')}
-					size={68}
-					filled
-					onPress={() =>
-						player.playing
-							? player.stop()
-							: player.playSequence(sequence, 60 / bpm)
-					}
-				/>
-			</View>
 
-			<View className="-mx-5 overflow-hidden rounded-t-3xl">
-				<PianoKeyboard
-					startNote={RANGE.start}
-					endNote={RANGE.end}
-					activeNotes={current ? [current] : []}
-					onPressKey={note => player.noteOn(note)}
-					onReleaseKey={player.noteOff}
-					computerKeyboard
-					colors={KEYBOARD_COLORS}
-					height={150}
-					keyLabel={noteLabel}
-					keyAccessibilityLabel={note =>
-						t('piano.keyLabel', { note: noteLabel(note) })
-					}
-				/>
-			</View>
+				{last && lastType && (
+					<ListRow
+						icon={TOPIC_ICONS[lastType.topic]}
+						title={t(`piano.types.${lastType.id}`)}
+						subtitle={`${t('piano.continue')} · ${t(`piano.topics.${lastType.topic}`)}`}
+						trailing={
+							<Play size={20} color={colors.primary} fill={colors.primary} />
+						}
+						highlighted
+						onPress={() =>
+							router.push({
+								pathname: '/piano/[topic]/[type]',
+								params: {
+									topic: lastType.topic,
+									type: lastType.id,
+									exercise: last.exerciseId,
+								},
+							})
+						}
+					/>
+				)}
+
+				<Txt variant="heading">{t('piano.whatToTrain')}</Txt>
+				<View className="flex-row flex-wrap gap-3">
+					{TOPICS.map(topic => (
+						<TopicCard key={topic} topic={topic} />
+					))}
+				</View>
+			</ScrollView>
+
+			<PlayedNoteCard
+				note={played?.note}
+				held={played?.held ?? false}
+				compact={short}
+				hint={t(
+					!player.available
+						? 'piano.noSound'
+						: onComputer
+							? 'piano.introComputer'
+							: 'piano.introTap',
+				)}
+			/>
+			<GuidedKeyboard
+				height={short ? SHORT_KEYBOARD_HEIGHT : undefined}
+				activeNotes={[]}
+				onPressKey={note => {
+					player.noteOn(note);
+					setPlayed({ note, held: true });
+				}}
+				onReleaseKey={note => {
+					player.noteOff(note);
+					setPlayed(last =>
+						last?.note === note ? { note, held: false } : last,
+					);
+				}}
+			/>
 		</Screen>
 	);
 }
 
-function Section({ label, children }: { label: string; children: ReactNode }) {
+function TopicCard({ topic }: { topic: TopicId }) {
+	const { t } = useI18n();
 	return (
-		<View className="gap-2">
-			<Txt variant="eyebrow" className="text-muted-foreground">
-				{label}
-			</Txt>
-			{children}
-		</View>
-	);
-}
-
-function Tip({ icon: Icon, text }: { icon: LucideIcon; text: string }) {
-	return (
-		<View className="flex-row items-start gap-2.5">
-			<Icon size={16} color={colors.peach} style={{ marginTop: 2 }} />
-			<Txt variant="caption" className="flex-1 text-sm leading-5">
-				{text}
-			</Txt>
-		</View>
+		<Pressable
+			accessibilityRole="button"
+			onPress={() =>
+				router.push({ pathname: '/piano/[topic]', params: { topic } })
+			}
+			className="grow basis-[45%] bg-card border border-border flex-row items-center rounded-[20px] p-3 gap-3 active:opacity-80"
+		>
+			<IconCircle icon={TOPIC_ICONS[topic]} size={36} />
+			<View className="flex-1 min-w-0">
+				<Txt className="font-heading text-[17px] leading-[22px]">
+					{t(`piano.topics.${topic}`)}
+				</Txt>
+				<Txt variant="caption">
+					{t('piano.typesCount', { count: typesOf(topic).length })}
+				</Txt>
+			</View>
+		</Pressable>
 	);
 }

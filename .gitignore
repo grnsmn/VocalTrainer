@@ -32,3 +32,6 @@ expo-env.d.ts
 
 # Local Netlify folder
 .netlify
+
+# Melodie personali (es. da libri protetti): restano su questo computer
+personalMelodies.local.json
