@@ -5,10 +5,10 @@ const ITALIAN: Record<string, string> = { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G:
 
 /** Note name in the chosen naming: "C#3" → "Do#3" (Italian) or "C#3" (international). */
 export function noteLabel(note: string, naming: NoteNaming): string {
-	const match = /^([A-G])(#?)(\d?)$/.exec(note);
+	const match = /^([A-G])(#{0,2}|b{0,2})(\d?)$/.exec(note);
 	if (!match || naming === 'international') return note;
-	const [, letter, sharp, octave] = match;
-	return `${ITALIAN[letter]}${sharp}${octave}`;
+	const [, letter, accidental, octave] = match;
+	return `${ITALIAN[letter]}${accidental}${octave}`;
 }
 
 /** The user's note naming; until they choose, it follows the app language. */
