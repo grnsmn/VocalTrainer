@@ -16,6 +16,9 @@ import { i18n, useI18n } from '@/i18n';
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
+/** Part of a track to hear for the day to count: stopping near the end is fine */
+const LISTENED_SHARE = 0.9;
+
 export default function TracksScreen() {
 	const { t } = useI18n();
 	const { category } = useLocalSearchParams<{ category: string }>();
@@ -29,6 +32,7 @@ export default function TracksScreen() {
 	const player = useAudioPlayer(null);
 	const status = useAudioPlayerStatus(player);
 	const setLast = useProgress(s => s.setLast);
+	const markTrained = useProgress(s => s.markTrained);
 
 	useEffect(() => {
 		let alive = true;
@@ -69,6 +73,10 @@ export default function TracksScreen() {
 	};
 
 	const progress = status.duration ? status.currentTime / status.duration : 0;
+	const listened = selected !== null && progress >= LISTENED_SHARE;
+	useEffect(() => {
+		if (listened) markTrained();
+	}, [listened, markTrained]);
 
 	return (
 		<View className="flex-1 bg-background">

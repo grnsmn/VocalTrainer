@@ -32,6 +32,7 @@ import {
 	START_OCTAVES,
 	type StartOctave,
 } from '@/features/piano/scales';
+import { useProgress } from '@/features/progress/store';
 import { useUi } from '@/features/ui/store';
 import { useI18n } from '@/i18n';
 import { PianoKeyboard, usePianoPlayer } from 'react-native-piano-keyboard';
@@ -71,6 +72,7 @@ export default function PianoScreen() {
 	const [bpm, setBpm] = useState(DEFAULT_BPM);
 	const player = usePianoPlayer({ samples: GRAND_PIANO });
 	const naming = useNoteNaming();
+	const markTrained = useProgress(s => s.markTrained);
 	const introCollapsed = useUi(st => st.pianoIntroCollapsed);
 	const setIntroCollapsed = useUi(st => st.setPianoIntroCollapsed);
 	const noteLabel = (note: string) => formatNote(note, naming);
@@ -276,7 +278,9 @@ export default function PianoScreen() {
 					onPress={() =>
 						player.playing
 							? player.stop()
-							: player.playSequence(sequence, 60 / bpm)
+							: player.playSequence(sequence, 60 / bpm, {
+									onEnd: markTrained,
+								})
 					}
 				/>
 			</View>
