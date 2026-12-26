@@ -35,8 +35,8 @@ export function GuidedKeyboard({
 	return (
 		<View className="-mx-5 overflow-hidden rounded-t-3xl">
 			<PianoKeyboard
-				startNote={RANGE.start}
-				endNote={RANGE.end}
+				startNote={RANGE.low}
+				endNote={RANGE.high}
 				activeNotes={activeNotes}
 				onPressKey={onPressKey}
 				onReleaseKey={onReleaseKey}

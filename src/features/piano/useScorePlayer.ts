@@ -10,8 +10,8 @@ import {
 } from 'react-native-piano-keyboard';
 import { GRAND_PIANO } from 'react-native-piano-keyboard/grand-piano';
 
-import { momentAt, noteStarts } from './timing';
-import type { ScoreNote } from './types';
+import { countInBeats, lapBeats, momentAt, noteStarts } from './timing';
+import type { Score } from './types';
 
 /** Margin before the chord, so it is not scheduled late */
 const LEAD_IN_S = 0.1;
@@ -63,16 +63,49 @@ function createPiano(ctx: AudioContext, samples: PianoSamples | null) {
 type Piano = ReturnType<typeof createPiano>;
 type Sound = NonNullable<ReturnType<Piano['play']>>;
 
-const IDLE = { running: false, countIn: 0, activeIndex: -1 };
+type Lap = { index: number; score: Score; startTime: number; sounds: Sound[] };
+
+function scheduleLap(
+	piano: Piano,
+	{ index, score, startTime }: Omit<Lap, 'sounds'>,
+	beatS: number,
+): Lap {
+	const countIn = countInBeats(score);
+	const notesTime = startTime + countIn * beatS;
+	const starts = noteStarts(score.notes);
+	const sounds = [
+		...score.chord.map(note =>
+			piano.play(note, startTime, countIn * beatS * NOTE_LENGTH, CHORD_VELOCITY),
+		),
+		...score.notes.map(([pitch, beats], i) =>
+			piano.play(
+				pitch,
+				notesTime + starts[i] * beatS,
+				beats * beatS * NOTE_LENGTH,
+			),
+		),
+	].filter(sound => sound != null);
+	return { index, score, startTime, sounds };
+}
+
+const IDLE = {
+	running: false,
+	/** Played to the end, not stopped */
+	completed: false,
+	lap: 0,
+	countIn: 0,
+	activeIndex: -1,
+};
 
 /**
- * Plays a score, after an optional count-in with a chord, and the keys the user
- * presses. Sound is scheduled on the audio clock and the screen follows it.
+ * Plays laps one after the other, each after its chord and count-in, and the keys
+ * the user presses. Sound is scheduled on the audio clock and the screen follows it.
  */
 export function useScorePlayer() {
 	const piano = useRef<Piano | null>(null);
 	const samples = useRef<PianoSamples | null>(null);
-	const scheduled = useRef<Sound[]>([]);
+	/** The lap that sounds and the next one, scheduled ahead */
+	const laps = useRef<Lap[]>([]);
 	const held = useRef(new Map<string, Sound>());
 	const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 	const [state, setState] = useState(IDLE);
@@ -113,8 +146,8 @@ export function useScorePlayer() {
 
 	const stop = useCallback(() => {
 		clearTimer();
-		scheduled.current.forEach(sound => sound.cut());
-		scheduled.current = [];
+		laps.current.flatMap(lap => lap.sounds).forEach(sound => sound.cut());
+		laps.current = [];
 		setState(IDLE);
 	}, []);
 
@@ -123,61 +156,48 @@ export function useScorePlayer() {
 			clearTimer();
 			const ctx = piano.current?.ctx;
 			piano.current = null;
-			scheduled.current = [];
+			laps.current = [];
 			ctx?.close().catch(() => {});
 		},
 		[],
 	);
 
 	const start = useCallback(
-		(
-			notes: readonly ScoreNote[],
-			{
-				bpm,
-				countInBeats = 0,
-				chord = [],
-			}: {
-				bpm: number;
-				countInBeats?: number;
-				chord?: readonly string[];
-			},
-		) => {
+		(lapAt: (index: number) => Score | undefined, bpm: number) => {
 			stop();
 			const p = readyPiano();
-			if (!p) return;
+			const first = lapAt(0);
+			if (!p || !first) return;
 			const beatS = 60 / bpm;
 			const startTime = p.ctx.currentTime + LEAD_IN_S;
-			const notesTime = startTime + countInBeats * beatS;
-			const starts = noteStarts(notes);
-			scheduled.current = [
-				...chord.map(note =>
-					p.play(
-						note,
-						startTime,
-						countInBeats * beatS * NOTE_LENGTH,
-						CHORD_VELOCITY,
-					),
-				),
-				...notes.map(([pitch, beats], i) =>
-					p.play(
-						pitch,
-						notesTime + starts[i] * beatS,
-						beats * beatS * NOTE_LENGTH,
-					),
-				),
-			].filter(sound => sound != null);
+			laps.current = [
+				scheduleLap(p, { index: 0, score: first, startTime }, beatS),
+			];
+
+			const scheduleNext = (last: Lap) => {
+				const index = last.index + 1;
+				const score = lapAt(index);
+				if (!score) return;
+				const startTime = last.startTime + lapBeats(last.score) * beatS;
+				laps.current.push(scheduleLap(p, { index, score, startTime }, beatS));
+			};
 
 			const show = () => {
 				const heard = p.ctx.currentTime - (p.ctx.outputLatency || 0);
+				const [playing, next] = laps.current;
+				if (next && heard >= next.startTime) laps.current.shift();
+				else if (!next) scheduleNext(playing);
+
+				const [lap] = laps.current;
 				const moment = momentAt(
-					(heard - startTime) / beatS,
-					countInBeats,
-					notes,
+					(heard - lap.startTime) / beatS,
+					countInBeats(lap.score),
+					lap.score.notes,
 				);
 				if (moment.phase === 'done') {
 					clearTimer();
-					scheduled.current = [];
-					setState(IDLE);
+					laps.current = [];
+					setState({ ...IDLE, completed: true });
 					return;
 				}
 				const countIn = moment.phase === 'countIn' ? moment.beatsLeft : 0;
@@ -185,10 +205,11 @@ export function useScorePlayer() {
 				// Same object while nothing changes: no re-render
 				setState(last =>
 					last.running &&
+					last.lap === lap.index &&
 					last.countIn === countIn &&
 					last.activeIndex === activeIndex
 						? last
-						: { running: true, countIn, activeIndex },
+						: { ...IDLE, running: true, lap: lap.index, countIn, activeIndex },
 				);
 			};
 			show();

@@ -69,6 +69,14 @@ export default function RootLayout() {
 							<Stack.Screen name="vocal/[category]" />
 							<Stack.Screen name="piano/[topic]/index" />
 							<Stack.Screen name="piano/[topic]/[type]" />
+							<Stack.Screen
+								name="piano/help"
+								options={{
+									presentation: 'transparentModal',
+									animation: 'none',
+									contentStyle: { backgroundColor: 'transparent' },
+								}}
+							/>
 							<Stack.Screen name="profile" />
 						</Stack.Protected>
 						<Stack.Protected guard={!user}>

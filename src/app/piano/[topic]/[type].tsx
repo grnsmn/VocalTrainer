@@ -10,18 +10,21 @@ import {
 	type PianoSetting,
 	PianoSettingsBar,
 	PianoSettingSheet,
+	PracticeModeButton,
 } from '@/components/PianoSettings';
 import { ScoreSheet } from '@/components/ScoreSheet';
 import { Screen } from '@/components/Screen';
 import { Txt } from '@/components/Txt';
 import { type CatalogType, findType } from '@/features/piano/catalog';
 import { noteLabel, useNoteNaming } from '@/features/piano/labels';
+import { climbScores, lapAt } from '@/features/piano/laps';
 import { scoreToMusicXml } from '@/features/piano/musicxml';
 import { fittingOctaves, nearestOctave } from '@/features/piano/octaves';
 import { patternScore } from '@/features/piano/patterns';
 import { usePiano } from '@/features/piano/store';
-import { countInBeats } from '@/features/piano/timing';
 import { useScorePlayer } from '@/features/piano/useScorePlayer';
+import { useProgress } from '@/features/progress/store';
+import { useKeepAwake } from '@/features/ui/useKeepAwake';
 import { useI18n } from '@/i18n';
 
 export default function ExerciseScreen() {
@@ -42,8 +45,14 @@ export default function ExerciseScreen() {
 function ExercisePlayer({ type }: { type: CatalogType }) {
 	const { t } = useI18n();
 	const naming = useNoteNaming();
-	const { key, octave: wantedOctave, bpm, setLastTypeId } = usePiano();
+	const { key, bpm, mode, voiceRange, setLastTypeId, ...piano } = usePiano();
 	const player = useScorePlayer();
+	useKeepAwake(player.running, 'piano');
+	const markTrained = useProgress(s => s.markTrained);
+	const finishedLap = player.completed || player.lap > 0;
+	useEffect(() => {
+		if (finishedLap) markTrained();
+	}, [finishedLap, markTrained]);
 	const [openSetting, setOpenSetting] = useState<PianoSetting | null>(null);
 
 	useEffect(() => {
@@ -54,11 +63,21 @@ function ExercisePlayer({ type }: { type: CatalogType }) {
 		() => fittingOctaves(o => patternScore(type, key, o)),
 		[type, key],
 	);
-	const octave = nearestOctave(fitting, wantedOctave);
-	const score = useMemo(
+	const octave = nearestOctave(fitting, piano.octave);
+	const chosen = useMemo(
 		() => patternScore(type, key, octave),
 		[type, key, octave],
 	);
+	const climb = useMemo(
+		() => climbScores(type, voiceRange),
+		[type, voiceRange],
+	);
+	const scores = mode === 'climb' ? climb : [chosen];
+	const playLap = lapAt(mode, scores);
+	const tooWide = scores.length === 0;
+	const score = playLap(player.lap) ?? chosen;
+	const suggestClimb =
+		player.completed && mode === 'once' && !piano.climbTried;
 	const musicXml = useMemo(() => scoreToMusicXml(score), [score]);
 
 	const current = score.notes[player.activeIndex]?.[0];
@@ -86,10 +105,25 @@ function ExercisePlayer({ type }: { type: CatalogType }) {
 					className="flex-1 min-h-[100px] items-center justify-center gap-2"
 					accessibilityLiveRegion="polite"
 				>
-					{counting || current ? (
+					{tooWide ? (
+						<Txt className="text-center">{t('piano.tooWide')}</Txt>
+					) : counting || current ? (
 						<Txt className="font-heading-bold !text-[44px] !leading-[50px]">
 							{counting ? player.countIn : noteLabel(current ?? '', naming)}
 						</Txt>
+					) : suggestClimb ? (
+						<>
+							<Txt className="font-heading text-base text-center">
+								{t('piano.suggestClimb')}
+							</Txt>
+							<SecondaryButton
+								label={t('piano.tryClimb')}
+								onPress={() => {
+									piano.setMode('climb');
+									setOpenSetting('range');
+								}}
+							/>
+						</>
 					) : (
 						<>
 							<Txt className="font-heading text-base">
@@ -119,22 +153,31 @@ function ExercisePlayer({ type }: { type: CatalogType }) {
 					octave={octave}
 					onOpen={setOpenSetting}
 				/>
-				<View className="items-center">
+				<View className="flex-row items-center gap-3">
+					<View className="flex-1 items-end">
+						<PracticeModeButton onPress={() => setOpenSetting('mode')} />
+					</View>
 					<IconButton
 						icon={player.running ? Square : Play}
 						label={t(player.running ? 'piano.stop' : 'piano.play')}
 						size={68}
 						filled
+						disabled={tooWide}
 						onPress={() =>
 							player.running
 								? player.stop()
-								: player.start(score.notes, {
-										bpm,
-										chord: score.chord,
-										countInBeats: countInBeats(score),
-									})
+								: player.start(playLap, bpm)
 						}
 					/>
+					<View className="flex-1">
+						{player.running && mode !== 'once' && (
+							<LapStatus
+								tonic={noteLabel(score.chord[0], naming)}
+								lap={player.lap + 1}
+								total={mode === 'climb' ? scores.length : undefined}
+							/>
+						)}
+					</View>
 				</View>
 
 				<GuidedKeyboard
@@ -149,9 +192,33 @@ function ExercisePlayer({ type }: { type: CatalogType }) {
 					octave={octave}
 					fittingOctaves={fitting}
 					onChange={player.stop}
+					onHear={note => player.previewChord([note])}
 					onClosed={() => setOpenSetting(null)}
 				/>
 			)}
 		</View>
+	);
+}
+
+function LapStatus({
+	tonic,
+	lap,
+	total,
+}: {
+	tonic: string;
+	lap: number;
+	/** Without it the laps go on until the user stops */
+	total?: number;
+}) {
+	const { t } = useI18n();
+	return (
+		<>
+			<Txt className="font-body-semibold text-[15px]">{tonic}</Txt>
+			<Txt variant="caption">
+				{total
+					? t('piano.lapOf', { lap, total })
+					: t('piano.lap', { lap })}
+			</Txt>
+		</>
 	);
 }

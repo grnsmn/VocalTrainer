@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 
 import { KEYS, START_OCTAVES, type StartOctave } from '@/features/piano/keys';
 import { noteLabel, useNoteNaming } from '@/features/piano/labels';
+import { PRACTICE_MODES } from '@/features/piano/laps';
 import { usePiano } from '@/features/piano/store';
 import { useI18n } from '@/i18n';
 import { colors } from '@/theme/colors';
@@ -11,8 +12,9 @@ import { BpmStepper } from './BpmStepper';
 import { Chip } from './Chip';
 import { Sheet } from './Sheet';
 import { Txt } from './Txt';
+import { VoiceRangePicker } from './VoiceRangePicker';
 
-export type PianoSetting = 'key' | 'octave' | 'bpm';
+export type PianoSetting = 'key' | 'octave' | 'range' | 'bpm' | 'mode';
 
 export function PianoSettingsBar({
 	octave,
@@ -24,25 +26,50 @@ export function PianoSettingsBar({
 }) {
 	const { t } = useI18n();
 	const naming = useNoteNaming();
-	const { key, bpm } = usePiano();
+	const { key, bpm, mode, voiceRange } = usePiano();
 	const keyName = noteLabel(key, naming);
+	const range = [voiceRange.low, voiceRange.high]
+		.map(note => noteLabel(note, naming))
+		.join(' – ');
 	return (
 		<View className="flex-row justify-center gap-2">
-			<SettingButton
-				label={keyName}
-				accessibilityLabel={`${t('piano.key')}: ${keyName}`}
-				onPress={() => onOpen('key')}
-			/>
-			<SettingButton
-				label={t('piano.octave', { octave })}
-				onPress={() => onOpen('octave')}
-			/>
+			{mode === 'climb' ? (
+				<SettingButton
+					label={range}
+					accessibilityLabel={`${t('piano.range')}: ${range}`}
+					onPress={() => onOpen('range')}
+				/>
+			) : (
+				<>
+					<SettingButton
+						label={keyName}
+						accessibilityLabel={`${t('piano.key')}: ${keyName}`}
+						onPress={() => onOpen('key')}
+					/>
+					<SettingButton
+						label={t('piano.octave', { octave })}
+						onPress={() => onOpen('octave')}
+					/>
+				</>
+			)}
 			<SettingButton
 				label={t('piano.bpm', { bpm })}
 				accessibilityLabel={`${t('piano.tempo')}: ${t('piano.bpm', { bpm })}`}
 				onPress={() => onOpen('bpm')}
 			/>
 		</View>
+	);
+}
+
+export function PracticeModeButton({ onPress }: { onPress: () => void }) {
+	const { t } = useI18n();
+	const mode = t(`piano.modes.${usePiano(s => s.mode)}`);
+	return (
+		<SettingButton
+			label={mode}
+			accessibilityLabel={`${t('piano.mode')}: ${mode}`}
+			onPress={onPress}
+		/>
 	);
 }
 
@@ -71,7 +98,9 @@ function SettingButton({
 const TITLES: Record<PianoSetting, string> = {
 	key: 'piano.key',
 	octave: 'piano.octaveLabel',
+	range: 'piano.range',
 	bpm: 'piano.tempo',
+	mode: 'piano.mode',
 };
 
 export function PianoSettingSheet({
@@ -79,17 +108,20 @@ export function PianoSettingSheet({
 	octave,
 	fittingOctaves,
 	onChange,
+	onHear,
 	onClosed,
 }: {
 	setting: PianoSetting;
 	octave: StartOctave;
 	fittingOctaves: readonly StartOctave[];
 	onChange: () => void;
+	onHear: (note: string) => void;
 	onClosed: () => void;
 }) {
 	const { t } = useI18n();
 	const naming = useNoteNaming();
-	const { key, setKey, setOctave, bpm, setBpm } = usePiano();
+	const piano = usePiano();
+	const { key, bpm, mode, voiceRange } = piano;
 	const change = (apply: () => void) => {
 		onChange();
 		apply();
@@ -103,7 +135,7 @@ export function PianoSettingSheet({
 							<Chip
 								label={noteLabel(k, naming)}
 								selected={k === key}
-								onPress={() => change(() => setKey(k))}
+								onPress={() => change(() => piano.setKey(k))}
 							/>
 						</View>
 					))}
@@ -123,18 +155,45 @@ export function PianoSettingSheet({
 									)}
 									selected={o === octave}
 									disabled={!fits}
-									onPress={() => change(() => setOctave(o))}
+									onPress={() => change(() => piano.setOctave(o))}
 								/>
 							</View>
 						);
 					})}
 				</View>
 			)}
+			{setting === 'range' && (
+				<VoiceRangePicker
+					range={voiceRange}
+					onChange={(range, note) => {
+						change(() => piano.setVoiceRange(range));
+						onHear(note);
+					}}
+				/>
+			)}
+			{setting === 'mode' && (
+				<View className="gap-2">
+					{PRACTICE_MODES.map(m => (
+						<View key={m} className="flex-row items-center gap-3">
+							<View className="w-28">
+								<Chip
+									label={t(`piano.modes.${m}`)}
+									selected={m === mode}
+									onPress={() => change(() => piano.setMode(m))}
+								/>
+							</View>
+							<Txt variant="caption" className="flex-1 leading-5">
+								{t(`piano.modeHints.${m}`)}
+							</Txt>
+						</View>
+					))}
+				</View>
+			)}
 			{setting === 'bpm' && (
 				<View className="items-center">
 					<BpmStepper
 						bpm={bpm}
-						onChange={next => change(() => setBpm(next))}
+						onChange={next => change(() => piano.setBpm(next))}
 					/>
 				</View>
 			)}

@@ -7,6 +7,8 @@ export type NoteBeats = (typeof NOTE_BEATS)[number];
 /** ['C4', 1] is a quarter note. */
 export type ScoreNote = readonly [pitch: string, beats: NoteBeats];
 
+export type NoteRange = { readonly low: string; readonly high: string };
+
 export type Score = {
 	/** Where the tonic is */
 	readonly octave: StartOctave;

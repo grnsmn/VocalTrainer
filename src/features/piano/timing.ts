@@ -20,6 +20,10 @@ export function noteStarts(notes: readonly ScoreNote[]): number[] {
 	return starts;
 }
 
+/** Length of the count-in and the notes. */
+export const lapBeats = (score: Score): number =>
+	score.notes.reduce((sum, [, beats]) => sum + beats, countInBeats(score));
+
 /** What sounds this many beats after the start, count-in included. */
 export function momentAt(
 	elapsedBeats: number,

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { countInBeats, momentAt, noteStarts } from '../timing';
+import { countInBeats, lapBeats, momentAt, noteStarts } from '../timing';
 import type { ScoreNote } from '../types';
 
 const NOTES: ScoreNote[] = [
@@ -22,6 +22,13 @@ describe('countInBeats', () => {
 		const inMeter = (beatsPerMeasure: number) =>
 			countInBeats({ beatsPerMeasure });
 		assert.deepEqual([2, 3, 4].map(inMeter), [4, 3, 4]);
+	});
+});
+
+describe('lapBeats', () => {
+	it('adds the count-in to the notes', () => {
+		const lap = { octave: 4, fifths: 0, chord: [], notes: NOTES } as const;
+		assert.equal(lapBeats({ ...lap, beatsPerMeasure: 3 }), 6);
 	});
 });
 

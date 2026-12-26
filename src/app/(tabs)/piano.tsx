@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Play } from 'lucide-react-native';
+import { CircleQuestionMark, Play } from 'lucide-react-native';
 import { useState } from 'react';
 import {
 	Pressable,
@@ -8,6 +8,7 @@ import {
 	View,
 } from 'react-native';
 
+import { IconButton } from '@/components/Buttons';
 import { GuidedKeyboard } from '@/components/GuidedKeyboard';
 import { PlayedNoteCard } from '@/components/PlayedNoteCard';
 import { Screen } from '@/components/Screen';
@@ -49,13 +50,20 @@ export default function PianoScreen() {
 				contentContainerClassName="gap-4 grow"
 				showsVerticalScrollIndicator={false}
 			>
-				<View>
-					<Txt variant="caption" className="text-sm">
-						{t('nav.piano')}
-					</Txt>
-					<Txt variant="title" className="mt-1">
-						{t('piano.title')}
-					</Txt>
+				<View className="flex-row items-center gap-3">
+					<View className="flex-1">
+						<Txt variant="caption" className="text-sm">
+							{t('nav.piano')}
+						</Txt>
+						<Txt variant="title" className="mt-1">
+							{t('piano.title')}
+						</Txt>
+					</View>
+					<IconButton
+						icon={CircleQuestionMark}
+						label={t('piano.help')}
+						onPress={() => router.push('/piano/help')}
+					/>
 				</View>
 
 				{lastType && (

@@ -8,7 +8,8 @@ import { CompletionCheck } from '@/components/CompletionCheck';
 import { Txt } from '@/components/Txt';
 import { useFamily } from '@/features/breathing/api';
 import { countSteps } from '@/features/breathing/engine';
-import { streak, useProgress } from '@/features/progress/store';
+import { streak } from '@/features/progress/days';
+import { useProgress } from '@/features/progress/store';
 import { colors } from '@/theme/colors';
 import { useI18n } from '@/i18n';
 

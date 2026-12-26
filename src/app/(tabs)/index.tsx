@@ -8,7 +8,8 @@ import { Txt } from '@/components/Txt';
 import { useAuth } from '@/features/auth/store';
 import { useFamilies } from '@/features/breathing/api';
 import { breathingIcon, vocalIcon } from '@/features/breathing/icons';
-import { streak, today, useProgress } from '@/features/progress/store';
+import { dayOf, streak } from '@/features/progress/days';
+import { useProgress } from '@/features/progress/store';
 import { vocalCategories } from '@/features/vocal/api';
 import { colors } from '@/theme/colors';
 import { useI18n } from '@/i18n';
@@ -48,7 +49,7 @@ export default function HomeScreen() {
 	const week = Array.from({ length: 7 }, (_, i) => {
 		const d = new Date();
 		d.setDate(d.getDate() - (6 - i));
-		return { letter: new Intl.DateTimeFormat(undefined, { weekday: 'narrow' }).format(d).slice(0, 1), done: daySet.has(today(d)) };
+		return { letter: new Intl.DateTimeFormat(undefined, { weekday: 'narrow' }).format(d).slice(0, 1), done: daySet.has(dayOf(d)) };
 	});
 	const count = streak(days);
 
