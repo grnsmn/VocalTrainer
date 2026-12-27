@@ -2,7 +2,7 @@ import { colors } from '@/theme/colors';
 
 import type { Phase } from './engine';
 
-/** Phase colors: inhale light blue, exhale deeper blue, hold peach. */
+/** Phase colors: inhale light blue, exhale violet, hold peach. */
 export const phaseColor: Record<Phase, string> = {
 	in: colors.primary,
 	out: colors.exhale,

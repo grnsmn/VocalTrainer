@@ -6,9 +6,8 @@ import { Txt } from './Txt';
 
 const POINTER = 9;
 
-/** Speech-bubble card under the breath orb, pointing up at it: the current step's text. */
-export function StepCard({ text, hold }: { text: string; hold: boolean }) {
-	const accent = hold ? colors.peach : colors.primary;
+/** Speech-bubble card under the breath orb, pointing up at it: the current step's text, outlined in `accent`. */
+export function StepCard({ text, accent = colors.primary }: { text: string; accent?: string }) {
 	return (
 		<View className="items-center -mt-1" accessibilityLiveRegion="polite">
 			<View

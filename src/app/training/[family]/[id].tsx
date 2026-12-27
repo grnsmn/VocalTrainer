@@ -45,6 +45,7 @@ import {
 	phaseColorVivid,
 	prepItems,
 } from '@/features/breathing/hints';
+import { phaseIcon } from '@/features/breathing/icons';
 import {
 	metronomeHasSound,
 	useMetronome,
@@ -65,6 +66,7 @@ const ORB_MAX = 340;
 const CONTENT_MAX = 640;
 const CONTENT_PADDING = 40;
 const MAX_BPM = 180;
+const LEGEND_ICON_SIZE = 12;
 
 export default function TrainingScreen() {
 	const { t } = useI18n();
@@ -192,7 +194,9 @@ export default function TrainingScreen() {
 	const started = playing || pos !== START;
 	const showPrep = !started || infoOpen;
 	const counting = countIn !== null;
-	const hold = started && !untimed && !counting && phase === 'hold';
+	// Phase being performed now: none before the start, during the count-in or without a metronome
+	const activePhase =
+		started && !untimed && !counting ? phase : undefined;
 	const stepText = translateBreathingText(
 		bullet?.definition || exercise.description || '',
 	).trim();
@@ -297,7 +301,7 @@ export default function TrainingScreen() {
 							label={orbLabel}
 							sub={orbSub}
 							tone={
-								counting ? 'countIn' : hold ? 'hold' : 'breath'
+								counting ? 'countIn' : (activePhase ?? 'idle')
 							}
 							beats={
 								started && !untimed && !counting && bullet
@@ -320,7 +324,10 @@ export default function TrainingScreen() {
 					</View>
 
 					{!showPrep && stepText ? (
-						<StepCard text={stepText} hold={hold} />
+						<StepCard
+							text={stepText}
+							accent={activePhase && phaseColor[activePhase]}
+						/>
 					) : null}
 				</ScrollView>
 
@@ -522,24 +529,27 @@ function PrepCard({
 						))}
 					</View>
 					<View className="flex-row gap-4">
-						{(['in', 'out', 'hold'] as const).map(p => (
-							<View
-								key={p}
-								className="flex-row items-center gap-1.5"
-							>
+						{(['in', 'out', 'hold'] as const).map(p => {
+							const Icon = phaseIcon[p];
+							return (
 								<View
-									style={{
-										width: 8,
-										height: 8,
-										borderRadius: 4,
-										backgroundColor: phaseColor[p],
-									}}
-								/>
-								<Txt variant="caption" className="text-[11px]">
-									{t(phaseLabel[p])}
-								</Txt>
-							</View>
-						))}
+									key={p}
+									className="flex-row items-center gap-1.5"
+								>
+									<Icon
+										size={LEGEND_ICON_SIZE}
+										color={phaseColor[p]}
+										strokeWidth={3}
+									/>
+									<Txt
+										variant="caption"
+										className="text-[11px]"
+									>
+										{t(phaseLabel[p])}
+									</Txt>
+								</View>
+							);
+						})}
 					</View>
 				</View>
 			)}

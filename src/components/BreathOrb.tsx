@@ -9,6 +9,9 @@ import Animated, {
 	type SharedValue,
 } from 'react-native-reanimated';
 
+import type { Phase } from '@/features/breathing/engine';
+import { phaseColor } from '@/features/breathing/hints';
+import { phaseIcon } from '@/features/breathing/icons';
 import { colors } from '@/theme/colors';
 
 import { Txt } from './Txt';
@@ -16,6 +19,8 @@ import { Txt } from './Txt';
 /** Orb text scales with the orb: label and sub line as fractions of its size. */
 const LABEL_RATIO = 0.13;
 const SUB_RATIO = 0.075;
+const ICON_RATIO = 0.08;
+const ICON_STROKE = 3;
 /**
  * Beat dots under the label, as fractions of the orb: the row fits inside the
  * core even at its smallest (exhale) scale. Dots shrink to keep a step on one
@@ -25,14 +30,14 @@ const DOTS_WIDTH_RATIO = 0.44;
 const DOT_RATIO = 0.045;
 const DOT_MIN = 6;
 const DOT_GAP_RATIO = 0.6;
-export type OrbTone = 'breath' | 'hold' | 'countIn';
+export type OrbTone = Phase | 'idle' | 'countIn';
 /**
  * Core color by tone. Applied at once, not animated: the phase changes on a
  * beat and the color must change with it (a fade lagged behind the beat).
  */
 const TONE_COLORS: Readonly<Record<OrbTone, string>> = {
-	breath: colors.primary,
-	hold: colors.peach,
+	...phaseColor,
+	idle: colors.primary,
 	countIn: colors.countIn,
 };
 /** Halo and filled core as fractions of the orb: a big core with thin auras around it. */
@@ -40,15 +45,15 @@ const HALO = 0.88;
 const CORE = 0.76;
 
 /**
- * Breath orb: expands while inhaling, contracts while exhaling, turns peach
- * while holding. Under the label, one dot per beat of the current step fills up in time.
+ * Breath orb: expands while inhaling, contracts while exhaling, and takes
+ * the color and icon of the current phase. Under the label, one dot per beat of the current step fills up in time.
  */
 export function BreathOrb({
 	scale,
 	durationMs,
 	label,
 	sub,
-	tone = 'breath',
+	tone = 'idle',
 	beats = 0,
 	beat = -1,
 	size = 250,
@@ -59,7 +64,7 @@ export function BreathOrb({
 	durationMs: number;
 	label: string;
 	sub: string;
-	/** Core color: breathing (light blue), hold (peach) or count-in (lilac) */
+	/** Core color: the current phase, count-in, or idle (not started, no metronome) */
 	tone?: OrbTone;
 	/** Beats in the current step: one dot each under the label, in place of `sub` (0 = show `sub`) */
 	beats?: number;
@@ -73,6 +78,7 @@ export function BreathOrb({
 	const labelSize = Math.round(size * LABEL_RATIO);
 	const subSize = Math.round(size * SUB_RATIO);
 	const orbScale = useOrbScale(scale, durationMs);
+	const phase = tone === 'idle' || tone === 'countIn' ? undefined : tone;
 
 	return (
 		<Pressable
@@ -89,6 +95,7 @@ export function BreathOrb({
 			{/* Text stays in normal flow, centered by the Pressable, with the animated
 			    circle behind it: a second absolute layer above the circle was not drawn
 			    on Android. Fixed color, independent of the theme. */}
+			{phase ? <PhaseIcon phase={phase} size={Math.round(size * ICON_RATIO)} /> : null}
 			<Txt
 				className="font-heading-bold text-center"
 				style={{ color: colors.onPrimary, fontSize: labelSize, lineHeight: Math.round(labelSize * 1.15) }}
@@ -124,6 +131,24 @@ function useOrbScale(scale: number, durationMs: number) {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [scale, reduced]);
 	return s;
+}
+
+/**
+ * Phase icon above the label. The negative margin takes it out of the vertical
+ * centering, so the beat dots stay inside the core at its smallest scale.
+ */
+function PhaseIcon({ phase, size }: { phase: Phase; size: number }) {
+	const Icon = phaseIcon[phase];
+	return (
+		<View
+			pointerEvents="none"
+			importantForAccessibility="no-hide-descendants"
+			accessibilityElementsHidden
+			style={{ height: size, marginTop: -size }}
+		>
+			<Icon size={size} color={colors.onPrimary} strokeWidth={ICON_STROKE} />
+		</View>
+	);
 }
 
 /** One dot per beat of the step, in a row under the label; dots up to `beat` are filled. */

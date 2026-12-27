@@ -11,15 +11,15 @@ export const colors = {
 	onPrimary: '#0E1325',
 	/** Tertiary warm accent: breath hold (apnea) and completed checks */
 	peach: '#FFB48F',
-	/** Exhale phase in the cycle bar */
-	exhale: '#5B8BC9',
+	/** Exhale phase: violet, a different hue from the inhale light blue */
+	exhale: '#9B7BFF',
 	/** Completed steps and exercises */
 	success: '#6FDB9E',
 	danger: '#FF7878',
 	/** Vivid phase colors: the step in progress lights up over its regular color */
 	primaryVivid: '#3FB6FF',
-	exhaleVivid: '#3D7BE8',
+	exhaleVivid: '#8257FF',
 	peachVivid: '#FF8E57',
-	/** Count-in before an exercise starts: apart from every breathing phase */
-	countIn: '#C3B5FF',
+	/** Count-in before an exercise starts: neutral, apart from every breathing phase */
+	countIn: '#F2F4FF',
 } as const;
